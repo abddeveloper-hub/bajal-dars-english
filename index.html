@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily English Practice Log</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: {
+                            50: '#EEF2FF',
+                            100: '#E0E7FF',
+                            600: '#4F46E5',
+                            700: '#4338CA',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#FAFAFA] text-[#111827] font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-[#E5E7EB] sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#111827]">Daily English Practice Log</h1>
+                    <p class="text-sm text-gray-500 mt-0.5">Track reading, speaking, listening, extra practice, and student Q&amp;A</p>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex flex-wrap items-center gap-1 bg-[#FAFAFA] p-1 rounded-lg border border-[#E5E7EB] self-start md:self-auto" aria-label="Tabs">
+                    <button id="tab-feed" onclick="switchTab('feed')" class="px-3 py-2 text-sm font-medium rounded-md transition-colors bg-accent-600 text-white">
+                        Daily Feed
+                    </button>
+                    <button id="tab-students" onclick="switchTab('students')" class="px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white">
+                        Students
+                    </button>
+                    <button id="tab-log" onclick="switchTab('log')" class="px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white">
+                        Log Update
+                    </button>
+                    <button id="tab-doubts" onclick="switchTab('doubts')" class="px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white inline-flex items-center gap-1.5">
+                        <span>Questions &amp; Doubts</span>
+                        <span id="doubts-badge" class="hidden px-1.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800">0</span>
+                    </button>
+                    <button id="tab-summary" onclick="switchTab('summary')" class="px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white">
+                        Student Summary
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+        <!-- Loading Indicator -->
+        <div id="loading-banner" class="mb-6 bg-white border border-[#E5E7EB] rounded-lg px-4 py-3 text-sm text-gray-600 flex items-center gap-3">
+            <svg class="animate-spin h-4 w-4 text-accent-600 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Connecting and syncing daily practice logs...</span>
+        </div>
+
+        <!-- ==================== VIEW 1: DAILY FEED ==================== -->
+        <section id="view-feed" class="space-y-6">
+            <!-- Summary Statistics Bar -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4">
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Pages Read</p>
+                    <p id="stat-pages" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+                </div>
+                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4">
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Speaking (min)</p>
+                    <p id="stat-speaking" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+                </div>
+                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4">
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Listening (min)</p>
+                    <p id="stat-listening" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+                </div>
+                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4">
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Extra (min)</p>
+                    <p id="stat-extra" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+                </div>
+                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4 col-span-2 lg:col-span-1">
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Logs</p>
+                    <p id="stat-logs" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="bg-white border border-[#E5E7EB] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                    <!-- Student Filter -->
+                    <div class="w-full sm:w-52">
+                        <label for="filter-student" class="sr-only">Filter by Student</label>
+                        <select id="filter-student" onchange="renderFeed()" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                            <option value="all">All Students</option>
+                        </select>
+                    </div>
+
+                    <!-- Timeframe Filter -->
+                    <div class="w-full sm:w-44">
+                        <label for="filter-timeframe" class="sr-only">Filter by Timeframe</label>
+                        <select id="filter-timeframe" onchange="renderFeed()" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                            <option value="all">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="7days">Past 7 Days</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <button onclick="switchTab('doubts')" class="px-4 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-sm font-medium rounded-lg transition-colors text-center">
+                        Ask a Question
+                    </button>
+                    <button onclick="switchTab('log')" class="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium rounded-lg transition-colors text-center">
+                        + Log Daily Update
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feed List -->
+            <div id="feed-list" class="space-y-4">
+                <!-- Cards injected dynamically -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="feed-empty" class="hidden bg-white border border-[#E5E7EB] rounded-lg p-10 text-center">
+                <p class="text-base font-medium text-[#111827]">No practice logs found</p>
+                <p class="text-sm text-gray-500 mt-1">Adjust your filters or submit a new daily English update to get started.</p>
+                <button onclick="switchTab('log')" class="mt-4 px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium rounded-lg transition-colors">
+                    Log Your First Update
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: LOG UPDATE FORM ==================== -->
+        <section id="view-log" class="hidden max-w-2xl mx-auto">
+            <div class="bg-white border border-[#E5E7EB] rounded-lg p-5 sm:p-8">
+                <div class="border-b border-[#E5E7EB] pb-4 mb-6">
+                    <h2 class="text-lg font-semibold text-[#111827]">Log Daily English Update</h2>
+                    <p class="text-sm text-gray-500 mt-1">Record your core practice, any extra activities, and optional questions or doubts.</p>
+                </div>
+
+                <form id="practice-form" onsubmit="handleFormSubmit(event)" class="space-y-5">
+                    <!-- Student Name & Date -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="input-name" class="block text-sm font-medium text-[#111827]">
+                                    Student Name <span class="text-red-500">*</span>
+                                </label>
+                                <button type="button" onclick="switchTab('students')" class="text-xs font-medium text-accent-600 hover:text-accent-700">
+                                    + Add Student
+                                </button>
+                            </div>
+                            <select id="input-name-select" onchange="syncStudentInput('input-name-select', 'input-name')"
+                                class="w-full bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                                <option value="">Choose saved student or type below...</option>
+                            </select>
+                            <input type="text" id="input-name" required placeholder="e.g., Aarav Sharma"
+                                class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                        </div>
+
+                        <div>
+                            <label for="input-date" class="block text-sm font-medium text-[#111827] mb-1.5">
+                                Date <span class="text-red-500">*</span>
+                            </label>
+                            <input type="date" id="input-date" required
+                                class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                        </div>
+                    </div>
+
+                    <!-- Numeric Metrics -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div>
+                            <label for="input-pages" class="block text-sm font-medium text-[#111827] mb-1.5">
+                                Pages Read
+                            </label>
+                            <input type="number" id="input-pages" min="0" value="0" required
+                                class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                        </div>
+
+                        <div>
+                            <label for="input-speaking" class="block text-sm font-medium text-[#111827] mb-1.5">
+                                Minutes Talked
+                            </label>
+                            <input type="number" id="input-speaking" min="0" value="0" required
+                                class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                        </div>
+
+                        <div>
+                            <label for="input-listening" class="block text-sm font-medium text-[#111827] mb-1.5">
+                                Minutes Listened
+                            </label>
+                            <input type="number" id="input-listening" min="0" value="0" required
+                                class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                        </div>
+
+                        <div>
+                            <label for="input-extra-minutes" class="block text-sm font-medium text-[#111827] mb-1.5">
+                                Extra (min)
+                            </label>
+                            <input type="number" id="input-extra-minutes" min="0" value="0" required
+                                class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                        </div>
+                    </div>
+
+                    <!-- Topic / Book / Resource -->
+                    <div>
+                        <label for="input-topic" class="block text-sm font-medium text-[#111827] mb-1.5">
+                            Book / Video / Topic Practiced <span class="text-gray-400 font-normal">(optional)</span>
+                        </label>
+                        <input type="text" id="input-topic" placeholder="e.g., Atomic Habits Ch. 3, BBC 6 Minute English, Present Perfect tense"
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                    </div>
+
+                    <!-- New Words Learned -->
+                    <div>
+                        <label for="input-words" class="block text-sm font-medium text-[#111827] mb-1.5">
+                            New Words Learned <span class="text-gray-400 font-normal">(optional, comma-separated)</span>
+                        </label>
+                        <input type="text" id="input-words" placeholder="e.g., resilient, articulate, concise"
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                    </div>
+
+                    <!-- Extra Practice Done -->
+                    <div>
+                        <label for="input-extra" class="block text-sm font-medium text-[#111827] mb-1.5">
+                            Extra Practice / Writing / Grammar Done <span class="text-gray-400 font-normal">(optional)</span>
+                        </label>
+                        <textarea id="input-extra" rows="2" placeholder="e.g., Wrote 10 example sentences, practiced shadowing, revised phrasal verbs..."
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600 resize-y"></textarea>
+                    </div>
+
+                    <!-- Daily Reflection -->
+                    <div>
+                        <label for="input-note" class="block text-sm font-medium text-[#111827] mb-1.5">
+                            Daily Note / Reflection in English <span class="text-gray-400 font-normal">(optional)</span>
+                        </label>
+                        <textarea id="input-note" rows="3" placeholder="Write 1–3 sentences in English about what you read, watched, or practiced today..."
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600 resize-y"></textarea>
+                    </div>
+
+                    <!-- Optional Question / Doubt -->
+                    <div>
+                        <label for="input-doubt" class="block text-sm font-medium text-[#111827] mb-1.5">
+                            Question / Doubt for Teacher <span class="text-gray-400 font-normal">(optional)</span>
+                        </label>
+                        <textarea id="input-doubt" rows="2" placeholder="Ask any grammar, vocabulary, or pronunciation question from today's practice..."
+                            class="w-full bg-amber-50/40 border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600 resize-y"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-end gap-3">
+                        <button type="button" onclick="switchTab('feed')" class="px-4 py-2.5 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-gray-700 text-sm font-medium rounded-lg transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" id="submit-btn" class="px-6 py-2.5 bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            Submit Update
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: QUESTIONS & DOUBTS ==================== -->
+        <section id="view-doubts" class="hidden space-y-6">
+            <!-- Ask Question Form -->
+            <div class="bg-white border border-[#E5E7EB] rounded-lg p-5 sm:p-6">
+                <div class="border-b border-[#E5E7EB] pb-3.5 mb-5">
+                    <h2 class="text-lg font-semibold text-[#111827]">Ask a Question or Doubt</h2>
+                    <p class="text-sm text-gray-500 mt-0.5">Students can post English doubts anytime, and the teacher can reply directly below.</p>
+                </div>
+
+                <form id="doubt-form" onsubmit="handleDoubtSubmit(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="doubt-student-name" class="block text-sm font-medium text-[#111827]">
+                                    Student Name <span class="text-red-500">*</span>
+                                </label>
+                                <button type="button" onclick="switchTab('students')" class="text-xs font-medium text-accent-600 hover:text-accent-700">
+                                    + Add Student
+                                </button>
+                            </div>
+                            <select id="doubt-name-select" onchange="syncStudentInput('doubt-name-select', 'doubt-student-name')"
+                                class="w-full bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                                <option value="">Choose saved student or type below...</option>
+                            </select>
+                            <input type="text" id="doubt-student-name" required placeholder="e.g., Aarav Sharma"
+                                class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                        </div>
+
+                        <div>
+                            <label for="doubt-category" class="block text-sm font-medium text-[#111827] mb-1.5">
+                                Category
+                            </label>
+                            <select id="doubt-category" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                                <option value="Grammar">Grammar</option>
+                                <option value="Vocabulary">Vocabulary</option>
+                                <option value="Speaking">Speaking</option>
+                                <option value="Pronunciation">Pronunciation</option>
+                                <option value="Reading / Writing">Reading / Writing</option>
+                                <option value="General">General</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="doubt-question" class="block text-sm font-medium text-[#111827] mb-1.5">
+                            Your Question / Doubt <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="doubt-question" rows="3" required placeholder="e.g., When do I use 'has been' vs 'had been'? Can you give an example?"
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600 resize-y"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" id="doubt-submit-btn" class="px-5 py-2.5 bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            Post Question
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Filter Bar for Doubts + Teacher Identity -->
+            <div class="bg-white border border-[#E5E7EB] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                    <div class="w-full sm:w-52">
+                        <label for="filter-doubt-student" class="sr-only">Filter doubts by student</label>
+                        <select id="filter-doubt-student" onchange="renderDoubts()" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                            <option value="all">All Students</option>
+                        </select>
+                    </div>
+
+                    <div class="w-full sm:w-44">
+                        <label for="filter-doubt-status" class="sr-only">Filter doubts by status</label>
+                        <select id="filter-doubt-status" onchange="renderDoubts()" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                            <option value="all">All Questions</option>
+                            <option value="open">Needs Reply</option>
+                            <option value="answered">Answered</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <label for="teacher-name-input" class="text-xs font-medium text-gray-500 whitespace-nowrap">Reply Name:</label>
+                    <input type="text" id="teacher-name-input" value="Teacher" placeholder="Teacher"
+                        class="w-36 bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg px-2.5 py-1.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                </div>
+            </div>
+
+            <!-- Doubts List (combines standalone doubts + doubts inside daily logs) -->
+            <div id="doubts-list" class="space-y-4">
+                <!-- Doubt cards injected dynamically -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="doubts-empty" class="hidden bg-white border border-[#E5E7EB] rounded-lg p-10 text-center">
+                <p class="text-base font-medium text-[#111827]">No questions or doubts yet</p>
+                <p class="text-sm text-gray-500 mt-1">Students can post any question above or include one inside a daily practice log.</p>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 4: STUDENTS DIRECTORY & LOGS ==================== -->
+        <section id="view-students" class="hidden space-y-6">
+            <!-- Add Student Form -->
+            <div class="bg-white border border-[#E5E7EB] rounded-lg p-5 sm:p-6">
+                <div class="border-b border-[#E5E7EB] pb-3.5 mb-5">
+                    <h2 class="text-lg font-semibold text-[#111827]">Add Student</h2>
+                    <p class="text-sm text-gray-500 mt-0.5">Add students to your roster, then click any student card to view all their daily logs and doubts.</p>
+                </div>
+
+                <form id="student-form" onsubmit="handleStudentSubmit(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                    <div>
+                        <label for="student-add-name" class="block text-sm font-medium text-[#111827] mb-1.5">
+                            Student Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="student-add-name" required placeholder="e.g., Aarav Sharma"
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600">
+                    </div>
+
+                    <div>
+                        <label for="student-add-batch" class="block text-sm font-medium text-[#111827] mb-1.5">
+                            Batch / Level <span class="text-gray-400 font-normal">(optional)</span>
+                        </label>
+                        <input type="text" id="student-add-batch" placeholder="e.g., Batch A • Intermediate"
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600">
+                    </div>
+
+                    <div>
+                        <label for="student-add-goal" class="block text-sm font-medium text-[#111827] mb-1.5">
+                            Goal / Note <span class="text-gray-400 font-normal">(optional)</span>
+                        </label>
+                        <input type="text" id="student-add-goal" placeholder="e.g., 15 pages/day, speaking fluency"
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600">
+                    </div>
+
+                    <button type="submit" id="student-submit-btn"
+                        class="w-full px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        + Add Student
+                    </button>
+                </form>
+            </div>
+
+            <!-- Selected Student Daily Logs Panel -->
+            <div id="student-detail-panel" class="hidden bg-white border border-accent-100 rounded-lg p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#E5E7EB] pb-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="student-detail-name" class="text-xl font-bold text-[#111827]"></h2>
+                            <span id="student-detail-batch" class="hidden px-2.5 py-0.5 text-xs font-medium bg-accent-50 text-accent-700 border border-accent-100 rounded-full"></span>
+                        </div>
+                        <p id="student-detail-goal" class="hidden text-sm text-gray-600 mt-1"></p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="student-detail-log-btn" type="button"
+                            class="px-3.5 py-2 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg transition-colors">
+                            + Log Update
+                        </button>
+                        <button id="student-detail-doubt-btn" type="button"
+                            class="px-3.5 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-xs font-medium rounded-lg transition-colors">
+                            Ask Question
+                        </button>
+                        <button type="button" onclick="closeStudentProfile()"
+                            class="px-3 py-2 text-xs font-medium text-gray-500 hover:text-[#111827]">
+                            Close
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Stats -->
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
+                        <p class="text-[11px] font-medium text-gray-500 uppercase">Logs</p>
+                        <p id="student-detail-stat-logs" class="text-lg font-bold text-[#111827]">0</p>
+                    </div>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
+                        <p class="text-[11px] font-medium text-gray-500 uppercase">Pages</p>
+                        <p id="student-detail-stat-pages" class="text-lg font-bold text-[#111827]">0</p>
+                    </div>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
+                        <p class="text-[11px] font-medium text-gray-500 uppercase">Talked</p>
+                        <p id="student-detail-stat-speaking" class="text-lg font-bold text-[#111827]">0m</p>
+                    </div>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
+                        <p class="text-[11px] font-medium text-gray-500 uppercase">Listened</p>
+                        <p id="student-detail-stat-listening" class="text-lg font-bold text-[#111827]">0m</p>
+                    </div>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
+                        <p class="text-[11px] font-medium text-gray-500 uppercase">Extra</p>
+                        <p id="student-detail-stat-extra" class="text-lg font-bold text-[#111827]">0m</p>
+                    </div>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
+                        <p class="text-[11px] font-medium text-gray-500 uppercase">Doubts</p>
+                        <p id="student-detail-stat-doubts" class="text-lg font-bold text-[#111827]">0</p>
+                    </div>
+                </div>
+
+                <!-- Student's Daily Logs -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-semibold text-[#111827] uppercase tracking-wider">Daily Practice Logs</h3>
+                    <div id="student-detail-logs" class="space-y-3"></div>
+                    <p id="student-detail-logs-empty" class="hidden text-sm text-gray-500 bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-6 text-center">
+                        No daily logs recorded for this student yet.
+                    </p>
+                </div>
+
+                <!-- Student's Standalone Questions & Doubts -->
+                <div id="student-detail-doubts-wrap" class="hidden space-y-3 pt-2 border-t border-[#E5E7EB]">
+                    <h3 class="text-sm font-semibold text-[#111827] uppercase tracking-wider">Questions &amp; Doubts</h3>
+                    <div id="student-detail-doubts" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Students Roster Grid -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase tracking-wider">All Students</h3>
+                    <span id="students-count" class="text-xs text-gray-500">0 students</span>
+                </div>
+                <div id="students-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Student cards injected dynamically -->
+                </div>
+                <div id="students-empty" class="hidden bg-white border border-[#E5E7EB] rounded-lg p-10 text-center">
+                    <p class="text-base font-medium text-[#111827]">No students added yet</p>
+                    <p class="text-sm text-gray-500 mt-1">Use the Add Student form above or submit a daily log to build your roster.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 5: STUDENT SUMMARY (TEACHER OVERVIEW) ==================== -->
+        <section id="view-summary" class="hidden space-y-4">
+            <div class="bg-white border border-[#E5E7EB] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-semibold text-[#111827]">Student Progress Overview</h2>
+                    <p class="text-sm text-gray-500 mt-0.5">Click any column header to sort. Export all logs as a spreadsheet.</p>
+                </div>
+                <button onclick="exportCSV()" class="px-4 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-sm font-medium rounded-lg transition-colors inline-flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Export CSV
+                </button>
+            </div>
+
+            <!-- Sortable Table -->
+            <div class="bg-white border border-[#E5E7EB] rounded-lg overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#FAFAFA] border-b border-[#E5E7EB] text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none" onclick="sortSummary('name')">
+                                    Student Name <span id="sort-icon-name" class="ml-1 text-gray-400"></span>
+                                </th>
+                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('logs')">
+                                    Total Logs <span id="sort-icon-logs" class="ml-1 text-gray-400"></span>
+                                </th>
+                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('pages')">
+                                    Pages Read <span id="sort-icon-pages" class="ml-1 text-gray-400"></span>
+                                </th>
+                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('speaking')">
+                                    Speaking (min) <span id="sort-icon-speaking" class="ml-1 text-gray-400"></span>
+                                </th>
+                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('listening')">
+                                    Listening (min) <span id="sort-icon-listening" class="ml-1 text-gray-400"></span>
+                                </th>
+                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('extra')">
+                                    Extra (min) <span id="sort-icon-extra" class="ml-1 text-gray-400"></span>
+                                </th>
+                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('doubts')">
+                                    Doubts <span id="sort-icon-doubts" class="ml-1 text-gray-400"></span>
+                                </th>
+                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('lastActive')">
+                                    Last Active <span id="sort-icon-lastActive" class="ml-1 text-gray-400"></span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-tbody" class="divide-y divide-[#E5E7EB] text-sm">
+                            <!-- Rows injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="summary-empty" class="hidden p-10 text-center text-sm text-gray-500">
+                    No student updates recorded yet.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div class="bg-white border border-[#E5E7EB] rounded-lg max-w-sm w-full p-6">
+            <h3 id="delete-modal-title" class="text-base font-semibold text-[#111827]">Delete Entry</h3>
+            <p class="text-sm text-gray-600 mt-2">Are you sure you want to delete this entry? This action cannot be undone.</p>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-gray-700 text-sm font-medium rounded-lg transition-colors">
+                    Cancel
+                </button>
+                <button id="confirm-delete-btn" onclick="confirmDelete()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-colors">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#111827] text-white text-sm font-medium px-4 py-3 rounded-lg border border-gray-800 max-w-xs">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Firebase & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, onSnapshot, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment Configuration
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'daily-english-practice-log';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : {
+                apiKey: "AIzaSyCGjIi2q1nKtNIy_WGNDJhlf4KtWI95Ymc",
+                authDomain: "msa-fund-838d1.firebaseapp.com",
+                projectId: "msa-fund-838d1",
+                storageBucket: "msa-fund-838d1.firebasestorage.app",
+                messagingSenderId: "720729891271",
+                appId: "1:720729891271:web:33d46c8e74d307685d79e2",
+                measurementId: "G-9YE22EM059"
+            };
+
+        const LOCAL_NAME_KEY = 'daily-english-practice-log:student-name';
+        const LOCAL_TEACHER_KEY = 'daily-english-practice-log:teacher-name';
+        let db = null;
+        let auth = null;
+        let analytics = null;
+        let currentUser = null;
+        let allLogs = [];
+        let allDoubts = [];
+        let allStudents = [];
+        let selectedStudentKey = null;
+        let pendingDelete = null; // { kind: 'log' | 'doubt' | 'student', id: string }
+        let currentSort = { key: 'pages', direction: 'desc' };
+
+        function getTodayDateString() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        document.getElementById('input-date').value = getTodayDateString();
+        const savedTeacherName = localStorage.getItem(LOCAL_TEACHER_KEY);
+        if (savedTeacherName) {
+            document.getElementById('teacher-name-input').value = savedTeacherName;
+        }
+        document.getElementById('teacher-name-input').addEventListener('input', (e) => {
+            localStorage.setItem(LOCAL_TEACHER_KEY, e.target.value.trim() || 'Teacher');
+        });
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toastEl = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toastEl.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.add('hidden');
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatTimestamp(ms) {
+            if (!ms) return '';
+            return new Date(ms).toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+        }
+
+        function getLogExtraMinutes(log) {
+            const baseExtra = Number(log.extraMinutes) || 0;
+            const addedExtra = Array.isArray(log.extraEntries)
+                ? log.extraEntries.reduce((sum, item) => sum + (Number(item?.minutes) || 0), 0)
+                : 0;
+            return baseExtra + addedExtra;
+        }
+
+        function getTeacherDisplayName() {
+            const val = document.getElementById('teacher-name-input').value.trim();
+            return val || 'Teacher';
+        }
+
+        // Initialize Firebase Auth & Real-Time Firestore Listeners
+        async function initApp() {
+            const loadingBanner = document.getElementById('loading-banner');
+            try {
+                if (!firebaseConfig) {
+                    throw new Error("Firebase configuration is missing.");
+                }
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                isAnalyticsSupported().then((supported) => {
+                    if (supported) {
+                        analytics = getAnalytics(app);
+                    }
+                }).catch(() => {});
+
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                } catch (authErr) {
+                    console.warn("Firebase anonymous auth skipped:", authErr?.code || authErr?.message || authErr);
+                }
+
+                await loadSavedStudentName();
+
+                // Listen to registered students roster
+                const studentsRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+                onSnapshot(studentsRef, (snapshot) => {
+                    allStudents = [];
+                    snapshot.forEach((docSnap) => {
+                        allStudents.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+
+                    allStudents.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                    populateStudentFilters();
+                    renderStudents();
+                    renderSummaryTable();
+                }, (error) => {
+                    console.error("Firestore listener error (students):", error);
+                });
+
+                // Listen to daily practice logs
+                const updatesRef = collection(db, 'artifacts', appId, 'public', 'data', 'daily_updates');
+                onSnapshot(updatesRef, (snapshot) => {
+                    allLogs = [];
+                    snapshot.forEach((docSnap) => {
+                        allLogs.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+
+                    allLogs.sort((a, b) => {
+                        if (a.date !== b.date) {
+                            return (b.date || '').localeCompare(a.date || '');
+                        }
+                        return (b.createdAt || 0) - (a.createdAt || 0);
+                    });
+
+                    loadingBanner.classList.add('hidden');
+                    populateStudentFilters();
+                    renderFeed();
+                    renderStudents();
+                    renderDoubts();
+                    renderSummaryTable();
+                }, (error) => {
+                    console.error("Firestore listener error (daily_updates):", error);
+                    loadingBanner.innerHTML = `<span class="text-red-600">Firestore error (${escapeHTML(error?.code || 'unknown')}): ${escapeHTML(error?.message || 'Unable to sync updates.')}</span>`;
+                });
+
+                // Listen to standalone student questions / doubts
+                const doubtsRef = collection(db, 'artifacts', appId, 'public', 'data', 'student_doubts');
+                onSnapshot(doubtsRef, (snapshot) => {
+                    allDoubts = [];
+                    snapshot.forEach((docSnap) => {
+                        allDoubts.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+
+                    allDoubts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                    populateStudentFilters();
+                    renderStudents();
+                    renderDoubts();
+                    renderSummaryTable();
+                }, (error) => {
+                    console.error("Firestore listener error (student_doubts):", error);
+                });
+
+            } catch (err) {
+                console.error("Initialization error:", err);
+                loadingBanner.innerHTML = `<span class="text-red-600">Connection error: ${escapeHTML(err?.message || 'Running in offline mode.')}</span>`;
+                renderFeed();
+                renderStudents();
+                renderDoubts();
+                renderSummaryTable();
+            }
+        }
+
+        function syncFormStudentSelects(name) {
+            const clean = (name || '').trim();
+            [['input-name-select', 'input-name'], ['doubt-name-select', 'doubt-student-name']].forEach(([selId, inpId]) => {
+                const sel = document.getElementById(selId);
+                const inp = document.getElementById(inpId);
+                if (clean) inp.value = clean;
+                const match = Array.from(sel.options).find(opt => opt.value.toLowerCase() === clean.toLowerCase());
+                sel.value = match ? match.value : '';
+            });
+        }
+
+        window.syncStudentInput = function(selectId, inputId) {
+            const sel = document.getElementById(selectId);
+            const inp = document.getElementById(inputId);
+            if (sel.value) {
+                inp.value = sel.value;
+            }
+        };
+
+        document.getElementById('input-name').addEventListener('input', (e) => {
+            const sel = document.getElementById('input-name-select');
+            const val = e.target.value.trim().toLowerCase();
+            const match = Array.from(sel.options).find(opt => opt.value && opt.value.toLowerCase() === val);
+            sel.value = match ? match.value : '';
+        });
+
+        document.getElementById('doubt-student-name').addEventListener('input', (e) => {
+            const sel = document.getElementById('doubt-name-select');
+            const val = e.target.value.trim().toLowerCase();
+            const match = Array.from(sel.options).find(opt => opt.value && opt.value.toLowerCase() === val);
+            sel.value = match ? match.value : '';
+        });
+
+        async function loadSavedStudentName() {
+            const cached = localStorage.getItem(LOCAL_NAME_KEY);
+            if (cached) {
+                syncFormStudentSelects(cached);
+            }
+            if (!currentUser || !db) return;
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings');
+                const snap = await getDoc(profileRef);
+                if (snap.exists() && snap.data().studentName) {
+                    syncFormStudentSelects(snap.data().studentName);
+                }
+            } catch (err) {
+                console.warn("Could not load saved student name:", err);
+            }
+        }
+
+        async function saveStudentName(name) {
+            if (!name) return;
+            localStorage.setItem(LOCAL_NAME_KEY, name);
+            syncFormStudentSelects(name);
+            if (!currentUser || !db) return;
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings');
+                await setDoc(profileRef, { studentName: name }, { merge: true });
+            } catch (err) {
+                console.warn("Could not save student name:", err);
+            }
+        }
+
+        // Tab Switching
+        window.switchTab = function(tabName) {
+            const views = ['feed', 'students', 'log', 'doubts', 'summary'];
+            views.forEach(v => {
+                const viewEl = document.getElementById(`view-${v}`);
+                const tabEl = document.getElementById(`tab-${v}`);
+                const isBadgeTab = v === 'doubts';
+                if (v === tabName) {
+                    viewEl.classList.remove('hidden');
+                    tabEl.className = isBadgeTab
+                        ? "px-3 py-2 text-sm font-medium rounded-md transition-colors bg-accent-600 text-white inline-flex items-center gap-1.5"
+                        : "px-3 py-2 text-sm font-medium rounded-md transition-colors bg-accent-600 text-white";
+                } else {
+                    viewEl.classList.add('hidden');
+                    tabEl.className = isBadgeTab
+                        ? "px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white inline-flex items-center gap-1.5"
+                        : "px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white";
+                }
+            });
+        };
+
+        window.openStudentProfile = function(studentName) {
+            const clean = (studentName || '').trim();
+            if (!clean) return;
+            selectedStudentKey = clean.toLowerCase();
+            switchTab('students');
+            renderStudents();
+            document.getElementById('student-detail-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+
+        window.closeStudentProfile = function() {
+            selectedStudentKey = null;
+            renderStudents();
+        };
+
+        function populateStudentFilters() {
+            const nameByKey = new Map();
+            const addName = (raw) => {
+                const clean = (raw || '').trim();
+                if (!clean) return;
+                const key = clean.toLowerCase();
+                if (!nameByKey.has(key)) nameByKey.set(key, clean);
+            };
+            allStudents.forEach(s => addName(s.name));
+            allLogs.forEach(l => addName(l.studentName));
+            allDoubts.forEach(d => addName(d.studentName));
+            const uniqueNames = [...nameByKey.values()].sort((a, b) => a.localeCompare(b));
+
+            ['filter-student', 'filter-doubt-student'].forEach(selectId => {
+                const select = document.getElementById(selectId);
+                const currentVal = select.value;
+                select.innerHTML = '<option value="all">All Students</option>';
+                uniqueNames.forEach(name => {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+                select.value = uniqueNames.includes(currentVal) ? currentVal : 'all';
+            });
+
+            [
+                ['input-name-select', 'input-name'],
+                ['doubt-name-select', 'doubt-student-name']
+            ].forEach(([selectId, inputId]) => {
+                const select = document.getElementById(selectId);
+                const typedVal = document.getElementById(inputId).value.trim().toLowerCase();
+                select.innerHTML = '<option value="">Choose saved student or type below...</option>';
+                uniqueNames.forEach(name => {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+                const matched = uniqueNames.find(n => n.toLowerCase() === typedVal);
+                select.value = matched || '';
+            });
+        }
+
+        function getFilteredLogs() {
+            const studentFilter = document.getElementById('filter-student').value;
+            const timeframeFilter = document.getElementById('filter-timeframe').value;
+            const todayStr = getTodayDateString();
+
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+            const sevenDaysStr = `${sevenDaysAgo.getFullYear()}-${String(sevenDaysAgo.getMonth() + 1).padStart(2, '0')}-${String(sevenDaysAgo.getDate()).padStart(2, '0')}`;
+
+            return allLogs.filter(log => {
+                if (studentFilter !== 'all' && (log.studentName || '').trim() !== studentFilter) {
+                    return false;
+                }
+                if (timeframeFilter === 'today' && log.date !== todayStr) {
+                    return false;
+                }
+                if (timeframeFilter === '7days' && (log.date || '') < sevenDaysStr) {
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        function renderRepliesHTML(replies) {
+            if (!Array.isArray(replies) || replies.length === 0) return '';
+            return `
+                <div class="mt-3 space-y-2">
+                    ${replies.map(r => {
+                        const isTeacher = r.role === 'teacher';
+                        return `
+                            <div class="rounded-md p-2.5 text-sm border ${isTeacher ? 'bg-accent-50 border-accent-100' : 'bg-[#FAFAFA] border-[#E5E7EB]'}">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-xs font-semibold ${isTeacher ? 'text-accent-700' : 'text-gray-700'}">
+                                        ${escapeHTML(r.author || (isTeacher ? 'Teacher' : 'Student'))}
+                                        <span class="font-normal text-gray-500 ml-1">${isTeacher ? '(Reply)' : '(Follow-up)'}</span>
+                                    </span>
+                                    <span class="text-[11px] text-gray-400">${formatTimestamp(r.createdAt)}</span>
+                                </div>
+                                <p class="text-sm text-[#111827] whitespace-pre-line">${escapeHTML(r.text)}</p>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderLogCardHTML(log) {
+            const wordsArray = (log.newWords || '')
+                .split(',')
+                .map(w => w.trim())
+                .filter(Boolean);
+
+            const topicHTML = log.topic && log.topic.trim()
+                ? `<p class="mt-3 text-xs text-gray-600"><span class="font-medium text-gray-500">Topic / Resource:</span> ${escapeHTML(log.topic)}</p>`
+                : '';
+
+            const wordsHTML = wordsArray.length > 0
+                ? `<div class="mt-3 flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-medium text-gray-500 mr-1">New words:</span>
+                    ${wordsArray.map(word => `<span class="px-2 py-0.5 text-xs font-medium bg-[#FAFAFA] text-gray-700 border border-[#E5E7EB] rounded-md">${escapeHTML(word)}</span>`).join('')}
+                   </div>`
+                : '';
+
+            const noteHTML = log.note && log.note.trim()
+                ? `<p class="mt-3 text-sm text-gray-700 leading-relaxed bg-[#FAFAFA] border border-[#E5E7EB] rounded-md p-3 whitespace-pre-line">${escapeHTML(log.note)}</p>`
+                : '';
+
+            const extraItems = [];
+            if ((log.extraPractice && log.extraPractice.trim()) || Number(log.extraMinutes) > 0) {
+                extraItems.push({
+                    text: log.extraPractice || 'Extra practice',
+                    minutes: Number(log.extraMinutes) || 0
+                });
+            }
+            if (Array.isArray(log.extraEntries)) {
+                log.extraEntries.forEach(item => {
+                    if (item && (item.text || Number(item.minutes) > 0)) {
+                        extraItems.push({
+                            text: item.text || 'Extra practice',
+                            minutes: Number(item.minutes) || 0
+                        });
+                    }
+                });
+            }
+
+            const extraHTML = extraItems.length > 0
+                ? `<div class="mt-3 bg-indigo-50/50 border border-indigo-100 rounded-md p-3 space-y-1.5">
+                    <p class="text-xs font-semibold text-accent-700 uppercase tracking-wider">Extra Practice Log</p>
+                    ${extraItems.map(item => `
+                        <div class="text-sm text-[#111827] flex items-start justify-between gap-3">
+                            <span>${escapeHTML(item.text)}</span>
+                            ${item.minutes > 0 ? `<span class="text-xs font-medium text-accent-700 shrink-0">+${item.minutes} min</span>` : ''}
+                        </div>
+                    `).join('')}
+                   </div>`
+                : '';
+
+            const hasDoubt = Boolean(log.doubt && log.doubt.trim());
+            const replies = Array.isArray(log.replies) ? log.replies : [];
+            const isResolved = Boolean(log.doubtResolved || replies.some(r => r.role === 'teacher'));
+
+            const doubtHTML = hasDoubt
+                ? `<div class="mt-3 bg-amber-50/70 border border-amber-200 rounded-md p-3">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-semibold text-amber-800 uppercase tracking-wider">Student Question / Doubt</span>
+                        <span class="px-2 py-0.5 text-[11px] font-medium rounded-full ${isResolved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${isResolved ? 'Answered' : 'Needs Reply'}
+                        </span>
+                    </div>
+                    <p class="text-sm text-[#111827] whitespace-pre-line">${escapeHTML(log.doubt)}</p>
+                   </div>`
+                : '';
+
+            const repliesHTML = renderRepliesHTML(replies);
+            const totalExtraMins = getLogExtraMinutes(log);
+
+            return `
+                <article class="bg-white border border-[#E5E7EB] rounded-lg p-4 sm:p-5" data-log-card="${escapeHTML(log.id)}">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <button type="button" data-action="open-student" data-student="${escapeHTML(log.studentName)}"
+                                class="text-base font-semibold text-[#111827] hover:text-accent-600 transition-colors text-left">
+                                ${escapeHTML(log.studentName)}
+                            </button>
+                            <p class="text-xs text-gray-500 mt-0.5">${formatDisplayDate(log.date)}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                            <button type="button" data-action="toggle-extra" data-id="${escapeHTML(log.id)}"
+                                class="text-xs text-accent-600 hover:text-accent-700 px-2.5 py-1 rounded-md bg-accent-50 hover:bg-accent-100 transition-colors font-medium">
+                                + Add Extra
+                            </button>
+                            <button type="button" data-action="toggle-log-reply" data-id="${escapeHTML(log.id)}"
+                                class="text-xs text-gray-700 hover:text-[#111827] px-2.5 py-1 rounded-md border border-[#E5E7EB] hover:bg-[#FAFAFA] transition-colors font-medium">
+                                Reply / Ask
+                            </button>
+                            <button type="button" data-action="delete-log" data-id="${escapeHTML(log.id)}" title="Delete entry"
+                                class="text-xs text-gray-400 hover:text-red-600 px-2 py-1 rounded-md hover:bg-red-50 transition-colors">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 border-t border-b border-[#E5E7EB] py-3">
+                        <div>
+                            <span class="block text-xs text-gray-500">Pages Read</span>
+                            <span class="text-sm font-semibold text-[#111827]">${Number(log.pagesRead) || 0}</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-gray-500">Talked</span>
+                            <span class="text-sm font-semibold text-[#111827]">${Number(log.minutesTalked) || 0} min</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-gray-500">Listened</span>
+                            <span class="text-sm font-semibold text-[#111827]">${Number(log.minutesListened) || 0} min</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-gray-500">Extra</span>
+                            <span class="text-sm font-semibold text-[#111827]">${totalExtraMins} min</span>
+                        </div>
+                    </div>
+
+                    ${topicHTML}
+                    ${noteHTML}
+                    ${wordsHTML}
+                    ${extraHTML}
+                    ${doubtHTML}
+                    ${repliesHTML}
+
+                    <!-- Inline Add Extra Form -->
+                    <form data-action="submit-extra" data-id="${escapeHTML(log.id)}"
+                        class="hidden mt-3 bg-[#FAFAFA] border border-[#E5E7EB] rounded-md p-3 space-y-2.5">
+                        <p class="text-xs font-semibold text-[#111827]">Add Extra Practice to This Log</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                            <input type="text" name="extraText" required placeholder="e.g., Read 5 more pages / practiced grammar"
+                                class="sm:col-span-3 bg-white border border-[#E5E7EB] rounded-md px-3 py-1.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                            <input type="number" name="extraMinutes" min="0" value="0" placeholder="Min"
+                                class="bg-white border border-[#E5E7EB] rounded-md px-3 py-1.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" data-action="toggle-extra" data-id="${escapeHTML(log.id)}"
+                                class="px-3 py-1 text-xs font-medium text-gray-600 hover:text-[#111827]">Cancel</button>
+                            <button type="submit"
+                                class="px-3 py-1.5 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-md transition-colors">Save Extra</button>
+                        </div>
+                    </form>
+
+                    <!-- Inline Reply / Follow-up Form -->
+                    <form data-action="submit-log-reply" data-id="${escapeHTML(log.id)}"
+                        class="hidden mt-3 bg-[#FAFAFA] border border-[#E5E7EB] rounded-md p-3 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-[#111827]">Reply or Add Question</span>
+                            <select name="role" class="bg-white border border-[#E5E7EB] rounded-md px-2 py-1 text-xs text-[#111827]">
+                                <option value="teacher">Reply as ${escapeHTML(getTeacherDisplayName())}</option>
+                                <option value="student">Follow-up as ${escapeHTML(log.studentName)}</option>
+                            </select>
+                        </div>
+                        <textarea name="replyText" rows="2" required placeholder="Write your reply, feedback, or follow-up question..."
+                            class="w-full bg-white border border-[#E5E7EB] rounded-md px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 resize-y"></textarea>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" data-action="toggle-log-reply" data-id="${escapeHTML(log.id)}"
+                                class="px-3 py-1 text-xs font-medium text-gray-600 hover:text-[#111827]">Cancel</button>
+                            <button type="submit"
+                                class="px-3 py-1.5 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-md transition-colors">Send Reply</button>
+                        </div>
+                    </form>
+                </article>
+            `;
+        }
+
+        function renderDoubtCardHTML(item) {
+            return `
+                <article class="bg-white border border-[#E5E7EB] rounded-lg p-4 sm:p-5">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" data-action="open-student" data-student="${escapeHTML(item.studentName)}"
+                                    class="text-base font-semibold text-[#111827] hover:text-accent-600 transition-colors text-left">
+                                    ${escapeHTML(item.studentName)}
+                                </button>
+                                <span class="px-2 py-0.5 text-xs font-medium bg-[#FAFAFA] text-gray-700 border border-[#E5E7EB] rounded-md">
+                                    ${escapeHTML(item.category)}
+                                </span>
+                                <span class="px-2 py-0.5 text-xs font-medium rounded-full ${item.answered ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                                    ${item.answered ? 'Answered' : 'Needs Reply'}
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">${escapeHTML(item.dateLabel)}</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-action="toggle-doubt-status" data-source="${item.source}" data-id="${escapeHTML(item.id)}" data-answered="${item.answered ? '1' : '0'}"
+                                class="text-xs text-gray-600 hover:text-[#111827] px-2.5 py-1 rounded-md border border-[#E5E7EB] hover:bg-[#FAFAFA] transition-colors">
+                                ${item.answered ? 'Reopen' : 'Mark Answered'}
+                            </button>
+                            ${item.source === 'doubt' ? `
+                                <button type="button" data-action="delete-doubt" data-id="${escapeHTML(item.id)}"
+                                    class="text-xs text-gray-400 hover:text-red-600 px-2 py-1 rounded-md hover:bg-red-50 transition-colors">
+                                    Delete
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="mt-3 bg-[#FAFAFA] border border-[#E5E7EB] rounded-md p-3">
+                        <p class="text-sm text-[#111827] leading-relaxed whitespace-pre-line">${escapeHTML(item.question)}</p>
+                    </div>
+
+                    ${renderRepliesHTML(item.replies)}
+
+                    <form data-action="submit-doubt-reply" data-source="${item.source}" data-id="${escapeHTML(item.id)}" data-student="${escapeHTML(item.studentName)}"
+                        class="mt-3 pt-3 border-t border-[#E5E7EB] space-y-2">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <select name="role" class="sm:w-44 bg-white border border-[#E5E7EB] rounded-lg px-2.5 py-2 text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                                <option value="teacher">Reply as ${escapeHTML(getTeacherDisplayName())}</option>
+                                <option value="student">Follow-up as ${escapeHTML(item.studentName)}</option>
+                            </select>
+                            <input type="text" name="replyText" required placeholder="Type your reply here..."
+                                class="flex-1 bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600">
+                            <button type="submit"
+                                class="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium rounded-lg transition-colors shrink-0">
+                                Reply
+                            </button>
+                        </div>
+                    </form>
+                </article>
+            `;
+        }
+
+        function buildStudentSummaries() {
+            const map = new Map();
+            const ensureEntry = (rawName) => {
+                const name = (rawName || 'Unknown').trim();
+                const key = name.toLowerCase();
+                if (!map.has(key)) {
+                    map.set(key, {
+                        key,
+                        name,
+                        studentDocId: null,
+                        batch: '',
+                        goal: '',
+                        isRegistered: false,
+                        logs: 0,
+                        pages: 0,
+                        speaking: 0,
+                        listening: 0,
+                        extra: 0,
+                        doubts: 0,
+                        openDoubts: 0,
+                        lastActive: ''
+                    });
+                }
+                return map.get(key);
+            };
+
+            allStudents.forEach(s => {
+                const entry = ensureEntry(s.name);
+                entry.name = (s.name || entry.name).trim();
+                entry.studentDocId = s.id;
+                entry.batch = (s.batch || '').trim();
+                entry.goal = (s.goal || '').trim();
+                entry.isRegistered = true;
+            });
+
+            allLogs.forEach(log => {
+                const entry = ensureEntry(log.studentName);
+                entry.logs += 1;
+                entry.pages += Number(log.pagesRead) || 0;
+                entry.speaking += Number(log.minutesTalked) || 0;
+                entry.listening += Number(log.minutesListened) || 0;
+                entry.extra += getLogExtraMinutes(log);
+                if (log.doubt && log.doubt.trim()) {
+                    entry.doubts += 1;
+                    const replies = Array.isArray(log.replies) ? log.replies : [];
+                    const answered = Boolean(log.doubtResolved || replies.some(r => r.role === 'teacher'));
+                    if (!answered) entry.openDoubts += 1;
+                }
+                if ((log.date || '') > entry.lastActive) {
+                    entry.lastActive = log.date;
+                }
+            });
+
+            allDoubts.forEach(d => {
+                const entry = ensureEntry(d.studentName);
+                entry.doubts += 1;
+                const replies = Array.isArray(d.replies) ? d.replies : [];
+                const answered = d.status === 'answered' || replies.some(r => r.role === 'teacher');
+                if (!answered) entry.openDoubts += 1;
+            });
+
+            return Array.from(map.values());
+        }
+
+        // Render Students Roster & Selected Student Daily Logs
+        window.renderStudents = function() {
+            const students = buildStudentSummaries().sort((a, b) => a.name.localeCompare(b.name));
+            const countEl = document.getElementById('students-count');
+            const gridEl = document.getElementById('students-grid');
+            const emptyEl = document.getElementById('students-empty');
+
+            countEl.textContent = `${students.length} ${students.length === 1 ? 'student' : 'students'}`;
+
+            if (students.length === 0) {
+                gridEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+            } else {
+                emptyEl.classList.add('hidden');
+                gridEl.innerHTML = students.map(s => {
+                    const isSelected = selectedStudentKey === s.key;
+                    return `
+                        <article class="bg-white border ${isSelected ? 'border-accent-600 ring-2 ring-accent-100' : 'border-[#E5E7EB]'} rounded-lg p-4 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="text-base font-semibold text-[#111827]">${escapeHTML(s.name)}</h4>
+                                        ${s.batch
+                                            ? `<span class="inline-block mt-1 px-2 py-0.5 text-[11px] font-medium bg-accent-50 text-accent-700 border border-accent-100 rounded-full">${escapeHTML(s.batch)}</span>`
+                                            : (!s.isRegistered ? `<span class="inline-block mt-1 px-2 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-600 rounded-full">From Logs</span>` : '')}
+                                    </div>
+                                    ${s.studentDocId ? `
+                                        <button type="button" data-action="delete-student" data-id="${escapeHTML(s.studentDocId)}"
+                                            class="text-xs text-gray-400 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50 transition-colors">
+                                            Remove
+                                        </button>
+                                    ` : `
+                                        <button type="button" data-action="register-student" data-student="${escapeHTML(s.name)}"
+                                            class="text-xs text-accent-600 hover:text-accent-700 font-medium px-2 py-0.5 rounded bg-accent-50 hover:bg-accent-100 transition-colors">
+                                            Save
+                                        </button>
+                                    `}
+                                </div>
+
+                                ${s.goal ? `<p class="text-xs text-gray-600 mt-2 line-clamp-2">${escapeHTML(s.goal)}</p>` : ''}
+
+                                <div class="mt-3 pt-3 border-t border-[#E5E7EB] grid grid-cols-3 gap-2 text-xs">
+                                    <div>
+                                        <span class="text-gray-500 block">Logs</span>
+                                        <span class="font-semibold text-[#111827]">${s.logs}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500 block">Pages</span>
+                                        <span class="font-semibold text-[#111827]">${s.pages}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500 block">Open Doubts</span>
+                                        <span class="font-semibold ${s.openDoubts > 0 ? 'text-amber-700' : 'text-[#111827]'}">${s.openDoubts}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                <button type="button" data-action="select-student" data-student="${escapeHTML(s.name)}"
+                                    class="flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-colors ${isSelected ? 'bg-accent-600 text-white' : 'bg-[#FAFAFA] hover:bg-accent-50 text-[#111827] hover:text-accent-700 border border-[#E5E7EB]'}">
+                                    ${isSelected ? 'Viewing Daily Logs' : `View Daily Logs (${s.logs})`}
+                                </button>
+                                <button type="button" data-action="quick-log-student" data-student="${escapeHTML(s.name)}"
+                                    class="px-3 py-2 text-xs font-medium bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] rounded-lg transition-colors">
+                                    + Log
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            // Render Selected Student Detail Panel
+            const panel = document.getElementById('student-detail-panel');
+            const selected = selectedStudentKey ? students.find(s => s.key === selectedStudentKey) : null;
+
+            if (!selected) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            panel.classList.remove('hidden');
+            document.getElementById('student-detail-name').textContent = selected.name;
+
+            const batchEl = document.getElementById('student-detail-batch');
+            if (selected.batch) {
+                batchEl.textContent = selected.batch;
+                batchEl.classList.remove('hidden');
+            } else {
+                batchEl.classList.add('hidden');
+            }
+
+            const goalEl = document.getElementById('student-detail-goal');
+            if (selected.goal) {
+                goalEl.textContent = selected.goal;
+                goalEl.classList.remove('hidden');
+            } else {
+                goalEl.classList.add('hidden');
+            }
+
+            document.getElementById('student-detail-log-btn').onclick = () => {
+                syncFormStudentSelects(selected.name);
+                switchTab('log');
+            };
+            document.getElementById('student-detail-doubt-btn').onclick = () => {
+                syncFormStudentSelects(selected.name);
+                switchTab('doubts');
+            };
+
+            document.getElementById('student-detail-stat-logs').textContent = selected.logs.toLocaleString();
+            document.getElementById('student-detail-stat-pages').textContent = selected.pages.toLocaleString();
+            document.getElementById('student-detail-stat-speaking').textContent = `${selected.speaking.toLocaleString()}m`;
+            document.getElementById('student-detail-stat-listening').textContent = `${selected.listening.toLocaleString()}m`;
+            document.getElementById('student-detail-stat-extra').textContent = `${selected.extra.toLocaleString()}m`;
+            document.getElementById('student-detail-stat-doubts').textContent = selected.doubts.toLocaleString();
+
+            const studentLogs = allLogs.filter(l => (l.studentName || '').trim().toLowerCase() === selected.key);
+            const detailLogsEl = document.getElementById('student-detail-logs');
+            const detailLogsEmpty = document.getElementById('student-detail-logs-empty');
+
+            if (studentLogs.length === 0) {
+                detailLogsEl.innerHTML = '';
+                detailLogsEmpty.classList.remove('hidden');
+            } else {
+                detailLogsEmpty.classList.add('hidden');
+                detailLogsEl.innerHTML = studentLogs.map(renderLogCardHTML).join('');
+            }
+
+            const studentDoubts = allDoubts
+                .filter(d => (d.studentName || '').trim().toLowerCase() === selected.key)
+                .map(d => {
+                    const replies = Array.isArray(d.replies) ? d.replies : [];
+                    return {
+                        source: 'doubt',
+                        id: d.id,
+                        studentName: d.studentName || selected.name,
+                        category: d.category || 'General',
+                        question: d.question || '',
+                        replies,
+                        answered: d.status === 'answered' || replies.some(r => r.role === 'teacher'),
+                        createdAt: d.createdAt || 0,
+                        dateLabel: formatTimestamp(d.createdAt)
+                    };
+                });
+
+            const doubtsWrap = document.getElementById('student-detail-doubts-wrap');
+            const detailDoubtsEl = document.getElementById('student-detail-doubts');
+            if (studentDoubts.length === 0) {
+                doubtsWrap.classList.add('hidden');
+                detailDoubtsEl.innerHTML = '';
+            } else {
+                doubtsWrap.classList.remove('hidden');
+                detailDoubtsEl.innerHTML = studentDoubts.map(renderDoubtCardHTML).join('');
+            }
+        };
+
+        // Render Daily Feed & Stats Bar
+        window.renderFeed = function() {
+            const filtered = getFilteredLogs();
+
+            const totalPages = filtered.reduce((sum, l) => sum + (Number(l.pagesRead) || 0), 0);
+            const totalSpeaking = filtered.reduce((sum, l) => sum + (Number(l.minutesTalked) || 0), 0);
+            const totalListening = filtered.reduce((sum, l) => sum + (Number(l.minutesListened) || 0), 0);
+            const totalExtra = filtered.reduce((sum, l) => sum + getLogExtraMinutes(l), 0);
+
+            document.getElementById('stat-pages').textContent = totalPages.toLocaleString();
+            document.getElementById('stat-speaking').textContent = totalSpeaking.toLocaleString();
+            document.getElementById('stat-listening').textContent = totalListening.toLocaleString();
+            document.getElementById('stat-extra').textContent = totalExtra.toLocaleString();
+            document.getElementById('stat-logs').textContent = filtered.length.toLocaleString();
+
+            const feedList = document.getElementById('feed-list');
+            const emptyState = document.getElementById('feed-empty');
+
+            if (filtered.length === 0) {
+                feedList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            feedList.innerHTML = filtered.map(renderLogCardHTML).join('');
+        };
+
+        // Render Questions & Doubts Inbox (combines standalone doubts + log doubts)
+        window.renderDoubts = function() {
+            const studentFilter = document.getElementById('filter-doubt-student').value;
+            const statusFilter = document.getElementById('filter-doubt-status').value;
+
+            const combined = [];
+
+            allDoubts.forEach(d => {
+                const replies = Array.isArray(d.replies) ? d.replies : [];
+                const answered = d.status === 'answered' || replies.some(r => r.role === 'teacher');
+                combined.push({
+                    source: 'doubt',
+                    id: d.id,
+                    studentName: d.studentName || 'Unknown',
+                    category: d.category || 'General',
+                    question: d.question || '',
+                    replies,
+                    answered,
+                    createdAt: d.createdAt || 0,
+                    dateLabel: formatTimestamp(d.createdAt)
+                });
+            });
+
+            allLogs.forEach(l => {
+                if (!l.doubt || !l.doubt.trim()) return;
+                const replies = Array.isArray(l.replies) ? l.replies : [];
+                const answered = Boolean(l.doubtResolved || replies.some(r => r.role === 'teacher'));
+                combined.push({
+                    source: 'log',
+                    id: l.id,
+                    studentName: l.studentName || 'Unknown',
+                    category: l.topic ? `Daily Log • ${l.topic}` : 'From Daily Log',
+                    question: l.doubt,
+                    replies,
+                    answered,
+                    createdAt: l.createdAt || 0,
+                    dateLabel: formatDisplayDate(l.date)
+                });
+            });
+
+            combined.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            const openCount = combined.filter(item => !item.answered).length;
+            const badge = document.getElementById('doubts-badge');
+            if (openCount > 0) {
+                badge.textContent = String(openCount);
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const filtered = combined.filter(item => {
+                if (studentFilter !== 'all' && item.studentName.trim() !== studentFilter) return false;
+                if (statusFilter === 'open' && item.answered) return false;
+                if (statusFilter === 'answered' && !item.answered) return false;
+                return true;
+            });
+
+            const listEl = document.getElementById('doubts-list');
+            const emptyEl = document.getElementById('doubts-empty');
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = filtered.map(renderDoubtCardHTML).join('');
+        };
+
+        // Handle Adding a Student to Roster
+        async function createStudentRecord(name, batch = '', goal = '') {
+            const cleanName = name.trim();
+            if (!cleanName || !db) return;
+            const existing = allStudents.find(s => (s.name || '').trim().toLowerCase() === cleanName.toLowerCase());
+            if (existing) {
+                showToast(`${existing.name} is already in the students list.`);
+                selectedStudentKey = cleanName.toLowerCase();
+                renderStudents();
+                return;
+            }
+            const studentsRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+            await addDoc(studentsRef, {
+                name: cleanName,
+                nameKey: cleanName.toLowerCase(),
+                batch: batch.trim(),
+                goal: goal.trim(),
+                createdAt: Date.now(),
+                authorUid: currentUser?.uid || 'anonymous'
+            });
+            selectedStudentKey = cleanName.toLowerCase();
+            showToast(`${cleanName} added to students.`);
+        }
+
+        window.handleStudentSubmit = async function(event) {
+            event.preventDefault();
+            if (!db) {
+                showToast("Firebase is still initializing. Please try again in a moment.");
+                return;
+            }
+            const btn = document.getElementById('student-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Adding...';
+
+            const name = document.getElementById('student-add-name').value.trim();
+            const batch = document.getElementById('student-add-batch').value.trim();
+            const goal = document.getElementById('student-add-goal').value.trim();
+
+            try {
+                await createStudentRecord(name, batch, goal);
+                document.getElementById('student-add-name').value = '';
+                document.getElementById('student-add-batch').value = '';
+                document.getElementById('student-add-goal').value = '';
+            } catch (err) {
+                console.error("Error adding student:", err);
+                showToast(`Failed to add student (${err?.code || 'error'}).`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '+ Add Student';
+            }
+        };
+
+        // Handle Daily Log Submission
+        window.handleFormSubmit = async function(event) {
+            event.preventDefault();
+            if (!db) {
+                showToast("Firebase is still initializing. Please try again in a moment.");
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            const studentName = document.getElementById('input-name').value.trim();
+            const date = document.getElementById('input-date').value;
+            const pagesRead = Math.max(0, parseInt(document.getElementById('input-pages').value, 10) || 0);
+            const minutesTalked = Math.max(0, parseInt(document.getElementById('input-speaking').value, 10) || 0);
+            const minutesListened = Math.max(0, parseInt(document.getElementById('input-listening').value, 10) || 0);
+            const extraMinutes = Math.max(0, parseInt(document.getElementById('input-extra-minutes').value, 10) || 0);
+            const topic = document.getElementById('input-topic').value.trim();
+            const newWords = document.getElementById('input-words').value.trim();
+            const extraPractice = document.getElementById('input-extra').value.trim();
+            const note = document.getElementById('input-note').value.trim();
+            const doubt = document.getElementById('input-doubt').value.trim();
+
+            try {
+                const updatesRef = collection(db, 'artifacts', appId, 'public', 'data', 'daily_updates');
+                await addDoc(updatesRef, {
+                    studentName,
+                    date,
+                    pagesRead,
+                    minutesTalked,
+                    minutesListened,
+                    extraMinutes,
+                    topic,
+                    newWords,
+                    extraPractice,
+                    extraEntries: [],
+                    note,
+                    doubt,
+                    doubtResolved: false,
+                    replies: [],
+                    createdAt: Date.now(),
+                    authorUid: currentUser?.uid || 'anonymous'
+                });
+
+                await saveStudentName(studentName);
+
+                document.getElementById('input-pages').value = 0;
+                document.getElementById('input-speaking').value = 0;
+                document.getElementById('input-listening').value = 0;
+                document.getElementById('input-extra-minutes').value = 0;
+                document.getElementById('input-topic').value = '';
+                document.getElementById('input-words').value = '';
+                document.getElementById('input-extra').value = '';
+                document.getElementById('input-note').value = '';
+                document.getElementById('input-doubt').value = '';
+
+                showToast("Daily update submitted successfully.");
+                switchTab('feed');
+            } catch (err) {
+                console.error("Error submitting update:", err);
+                showToast(`Failed to submit update (${err?.code || 'error'}): ${err?.message || 'Please check Firestore permissions.'}`);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Update';
+            }
+        };
+
+        // Handle Standalone Doubt Submission
+        window.handleDoubtSubmit = async function(event) {
+            event.preventDefault();
+            if (!db) {
+                showToast("Firebase is still initializing. Please try again in a moment.");
+                return;
+            }
+
+            const btn = document.getElementById('doubt-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Posting...';
+
+            const studentName = document.getElementById('doubt-student-name').value.trim();
+            const category = document.getElementById('doubt-category').value;
+            const question = document.getElementById('doubt-question').value.trim();
+
+            try {
+                const doubtsRef = collection(db, 'artifacts', appId, 'public', 'data', 'student_doubts');
+                await addDoc(doubtsRef, {
+                    studentName,
+                    category,
+                    question,
+                    status: 'open',
+                    replies: [],
+                    createdAt: Date.now(),
+                    authorUid: currentUser?.uid || 'anonymous'
+                });
+
+                await saveStudentName(studentName);
+                document.getElementById('doubt-question').value = '';
+                showToast("Question posted.");
+            } catch (err) {
+                console.error("Error posting question:", err);
+                showToast(`Failed to post question (${err?.code || 'error'}).`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Post Question';
+            }
+        };
+
+        // Shared Delegated Click & Submit Handlers for Log Card Containers (Daily Feed & Student Detail)
+        function attachLogContainerHandlers(containerEl) {
+            containerEl.addEventListener('click', (event) => {
+                const btn = event.target.closest('button[data-action]');
+                if (!btn) return;
+                const action = btn.dataset.action;
+
+                if (action === 'open-student' && btn.dataset.student) {
+                    openStudentProfile(btn.dataset.student);
+                    return;
+                }
+
+                const id = btn.dataset.id;
+                const card = btn.closest('article[data-log-card]');
+                if (!id || !card) return;
+
+                if (action === 'toggle-extra') {
+                    const form = card.querySelector('form[data-action="submit-extra"]');
+                    if (form) form.classList.toggle('hidden');
+                } else if (action === 'toggle-log-reply') {
+                    const form = card.querySelector('form[data-action="submit-log-reply"]');
+                    if (form) form.classList.toggle('hidden');
+                } else if (action === 'delete-log') {
+                    openDeleteModal('log', id);
+                }
+            });
+
+            containerEl.addEventListener('submit', async (event) => {
+                const form = event.target.closest('form[data-action]');
+                if (!form || !db) return;
+                event.preventDefault();
+
+                const action = form.dataset.action;
+                const id = form.dataset.id;
+                if (!id) return;
+
+                if (action === 'submit-extra') {
+                    const textInput = form.elements.namedItem('extraText');
+                    const minInput = form.elements.namedItem('extraMinutes');
+                    const extraText = textInput.value.trim();
+                    const extraMinutes = Math.max(0, parseInt(minInput.value, 10) || 0);
+                    if (!extraText) return;
+
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    submitBtn.disabled = true;
+                    try {
+                        const logRef = doc(db, 'artifacts', appId, 'public', 'data', 'daily_updates', id);
+                        await updateDoc(logRef, {
+                            extraEntries: arrayUnion({
+                                text: extraText,
+                                minutes: extraMinutes,
+                                createdAt: Date.now()
+                            })
+                        });
+                        form.reset();
+                        form.classList.add('hidden');
+                        showToast("Extra practice added to log.");
+                    } catch (err) {
+                        console.error("Error adding extra practice:", err);
+                        showToast(`Could not save extra practice (${err?.code || 'error'}).`);
+                    } finally {
+                        submitBtn.disabled = false;
+                    }
+                } else if (action === 'submit-log-reply') {
+                    const roleSelect = form.elements.namedItem('role');
+                    const textInput = form.elements.namedItem('replyText');
+                    const role = roleSelect.value === 'student' ? 'student' : 'teacher';
+                    const text = textInput.value.trim();
+                    if (!text) return;
+
+                    const log = allLogs.find(l => l.id === id);
+                    const author = role === 'teacher' ? getTeacherDisplayName() : (log?.studentName || 'Student');
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    submitBtn.disabled = true;
+
+                    try {
+                        const logRef = doc(db, 'artifacts', appId, 'public', 'data', 'daily_updates', id);
+                        const updates = {
+                            replies: arrayUnion({
+                                id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                                author,
+                                role,
+                                text,
+                                createdAt: Date.now()
+                            })
+                        };
+                        if (role === 'teacher' && log?.doubt) {
+                            updates.doubtResolved = true;
+                        }
+                        await updateDoc(logRef, updates);
+                        form.reset();
+                        form.classList.add('hidden');
+                        showToast("Reply sent.");
+                    } catch (err) {
+                        console.error("Error sending reply:", err);
+                        showToast(`Could not send reply (${err?.code || 'error'}).`);
+                    } finally {
+                        submitBtn.disabled = false;
+                    }
+                }
+            });
+        }
+
+        // Shared Delegated Click & Submit Handlers for Doubt Card Containers
+        function attachDoubtContainerHandlers(containerEl) {
+            containerEl.addEventListener('click', async (event) => {
+                const btn = event.target.closest('button[data-action]');
+                if (!btn) return;
+                const action = btn.dataset.action;
+
+                if (action === 'open-student' && btn.dataset.student) {
+                    openStudentProfile(btn.dataset.student);
+                    return;
+                }
+
+                if (!db) return;
+                const id = btn.dataset.id;
+                const source = btn.dataset.source;
+                if (!id) return;
+
+                if (action === 'delete-doubt') {
+                    openDeleteModal('doubt', id);
+                } else if (action === 'toggle-doubt-status') {
+                    const currentlyAnswered = btn.dataset.answered === '1';
+                    try {
+                        if (source === 'doubt') {
+                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_doubts', id), {
+                                status: currentlyAnswered ? 'open' : 'answered'
+                            });
+                        } else {
+                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'daily_updates', id), {
+                                doubtResolved: !currentlyAnswered
+                            });
+                        }
+                        showToast(currentlyAnswered ? "Marked as needs reply." : "Marked as answered.");
+                    } catch (err) {
+                        console.error("Error updating status:", err);
+                        showToast(`Could not update status (${err?.code || 'error'}).`);
+                    }
+                }
+            });
+
+            containerEl.addEventListener('submit', async (event) => {
+                const form = event.target.closest('form[data-action="submit-doubt-reply"]');
+                if (!form || !db) return;
+                event.preventDefault();
+
+                const id = form.dataset.id;
+                const source = form.dataset.source;
+                const studentName = form.dataset.student || 'Student';
+                const roleSelect = form.elements.namedItem('role');
+                const textInput = form.elements.namedItem('replyText');
+                const role = roleSelect.value === 'student' ? 'student' : 'teacher';
+                const text = textInput.value.trim();
+                if (!id || !text) return;
+
+                const author = role === 'teacher' ? getTeacherDisplayName() : studentName;
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+
+                try {
+                    const targetCol = source === 'doubt' ? 'student_doubts' : 'daily_updates';
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', targetCol, id);
+                    const payload = {
+                        replies: arrayUnion({
+                            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                            author,
+                            role,
+                            text,
+                            createdAt: Date.now()
+                        })
+                    };
+                    if (role === 'teacher') {
+                        if (source === 'doubt') payload.status = 'answered';
+                        else payload.doubtResolved = true;
+                    }
+                    await updateDoc(docRef, payload);
+                    form.reset();
+                    showToast("Reply sent.");
+                } catch (err) {
+                    console.error("Error sending reply:", err);
+                    showToast(`Could not send reply (${err?.code || 'error'}).`);
+                } finally {
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+
+        attachLogContainerHandlers(document.getElementById('feed-list'));
+        attachLogContainerHandlers(document.getElementById('student-detail-logs'));
+        attachDoubtContainerHandlers(document.getElementById('doubts-list'));
+        attachDoubtContainerHandlers(document.getElementById('student-detail-doubts'));
+
+        document.getElementById('students-grid').addEventListener('click', async (event) => {
+            const btn = event.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+
+            if (action === 'select-student' && btn.dataset.student) {
+                selectedStudentKey = btn.dataset.student.trim().toLowerCase();
+                renderStudents();
+                document.getElementById('student-detail-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else if (action === 'quick-log-student' && btn.dataset.student) {
+                syncFormStudentSelects(btn.dataset.student);
+                switchTab('log');
+            } else if (action === 'register-student' && btn.dataset.student) {
+                btn.disabled = true;
+                try {
+                    await createStudentRecord(btn.dataset.student);
+                } catch (err) {
+                    console.error("Error saving student:", err);
+                    showToast(`Failed to save student (${err?.code || 'error'}).`);
+                } finally {
+                    btn.disabled = false;
+                }
+            } else if (action === 'delete-student' && btn.dataset.id) {
+                openDeleteModal('student', btn.dataset.id);
+            }
+        });
+
+        document.getElementById('summary-tbody').addEventListener('click', (event) => {
+            const btn = event.target.closest('button[data-action="open-student"]');
+            if (btn?.dataset.student) {
+                openStudentProfile(btn.dataset.student);
+            }
+        });
+
+        // Delete Modal Handlers
+        window.openDeleteModal = function(kind, docId) {
+            pendingDelete = { kind, id: docId };
+            const titles = {
+                doubt: 'Delete Question / Doubt',
+                student: 'Remove Student from Roster',
+                log: 'Delete Practice Log'
+            };
+            document.getElementById('delete-modal-title').textContent = titles[kind] || 'Delete Entry';
+            document.getElementById('delete-modal').classList.remove('hidden');
+        };
+
+        window.closeDeleteModal = function() {
+            pendingDelete = null;
+            document.getElementById('delete-modal').classList.add('hidden');
+        };
+
+        window.confirmDelete = async function() {
+            if (!pendingDelete || !db) return;
+            const btn = document.getElementById('confirm-delete-btn');
+            btn.disabled = true;
+            btn.textContent = 'Deleting...';
+
+            try {
+                const colMap = {
+                    doubt: 'student_doubts',
+                    student: 'students',
+                    log: 'daily_updates'
+                };
+                const colName = colMap[pendingDelete.kind] || 'daily_updates';
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', colName, pendingDelete.id);
+                await deleteDoc(docRef);
+                showToast(pendingDelete.kind === 'student' ? "Student removed from roster." : "Entry deleted.");
+                closeDeleteModal();
+            } catch (err) {
+                console.error("Error deleting document:", err);
+                showToast(`Could not delete entry (${err?.code || 'error'}).`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Delete';
+            }
+        };
+
+        // Student Summary Table & Sorting
+        window.sortSummary = function(key) {
+            if (currentSort.key === key) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.key = key;
+                currentSort.direction = key === 'name' ? 'asc' : 'desc';
+            }
+            renderSummaryTable();
+        };
+
+        function renderSummaryTable() {
+            const tbody = document.getElementById('summary-tbody');
+            const emptyState = document.getElementById('summary-empty');
+
+            const rows = buildStudentSummaries();
+
+            ['name', 'logs', 'pages', 'speaking', 'listening', 'extra', 'doubts', 'lastActive'].forEach(col => {
+                const iconEl = document.getElementById(`sort-icon-${col}`);
+                if (col === currentSort.key) {
+                    iconEl.textContent = currentSort.direction === 'asc' ? '↑' : '↓';
+                    iconEl.classList.remove('text-gray-400');
+                    iconEl.classList.add('text-accent-600');
+                } else {
+                    iconEl.textContent = '';
+                }
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            rows.sort((a, b) => {
+                const dir = currentSort.direction === 'asc' ? 1 : -1;
+                if (currentSort.key === 'name' || currentSort.key === 'lastActive') {
+                    return a[currentSort.key].localeCompare(b[currentSort.key]) * dir;
+                }
+                return (a[currentSort.key] - b[currentSort.key]) * dir;
+            });
+
+            tbody.innerHTML = rows.map(row => `
+                <tr class="hover:bg-[#FAFAFA] transition-colors">
+                    <td class="py-3.5 px-4 font-medium text-[#111827]">
+                        <button type="button" data-action="open-student" data-student="${escapeHTML(row.name)}"
+                            class="text-left hover:text-accent-600 transition-colors">
+                            ${escapeHTML(row.name)}
+                        </button>
+                    </td>
+                    <td class="py-3.5 px-4 text-right text-gray-700">${row.logs}</td>
+                    <td class="py-3.5 px-4 text-right text-gray-700">${row.pages.toLocaleString()}</td>
+                    <td class="py-3.5 px-4 text-right text-gray-700">${row.speaking.toLocaleString()}</td>
+                    <td class="py-3.5 px-4 text-right text-gray-700">${row.listening.toLocaleString()}</td>
+                    <td class="py-3.5 px-4 text-right text-gray-700">${row.extra.toLocaleString()}</td>
+                    <td class="py-3.5 px-4 text-right text-gray-700">${row.doubts}</td>
+                    <td class="py-3.5 px-4 text-right text-gray-500">${row.lastActive ? formatDisplayDate(row.lastActive) : '—'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Export All Logs to CSV
+        window.exportCSV = function() {
+            if (allLogs.length === 0) {
+                showToast("No logs available to export.");
+                return;
+            }
+
+            const headers = [
+                'Date',
+                'Student Name',
+                'Pages Read',
+                'Minutes Talked',
+                'Minutes Listened',
+                'Extra Minutes',
+                'Topic / Resource',
+                'New Words',
+                'Extra Practice',
+                'Reflection Note',
+                'Question / Doubt',
+                'Replies'
+            ];
+            const escapeCSV = (val) => {
+                const str = String(val ?? '');
+                if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                    return `"${str.replace(/"/g, '""')}"`;
+                }
+                return str;
+            };
+
+            const csvRows = [headers.join(',')];
+            allLogs.forEach(log => {
+                const extraParts = [];
+                if (log.extraPractice) extraParts.push(log.extraPractice);
+                if (Array.isArray(log.extraEntries)) {
+                    log.extraEntries.forEach(item => {
+                        if (item?.text) extraParts.push(item.minutes ? `${item.text} (${item.minutes} min)` : item.text);
+                    });
+                }
+                const repliesText = Array.isArray(log.replies)
+                    ? log.replies.map(r => `${r.author}: ${r.text}`).join(' | ')
+                    : '';
+
+                csvRows.push([
+                    escapeCSV(log.date),
+                    escapeCSV(log.studentName),
+                    escapeCSV(log.pagesRead || 0),
+                    escapeCSV(log.minutesTalked || 0),
+                    escapeCSV(log.minutesListened || 0),
+                    escapeCSV(getLogExtraMinutes(log)),
+                    escapeCSV(log.topic || ''),
+                    escapeCSV(log.newWords || ''),
+                    escapeCSV(extraParts.join('; ')),
+                    escapeCSV(log.note || ''),
+                    escapeCSV(log.doubt || ''),
+                    escapeCSV(repliesText)
+                ].join(','));
+            });
+
+            const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `english-practice-logs-${getTodayDateString()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("CSV exported.");
+        };
+
+        // Start App
+        initApp();
+    </script>
+</body>
+</html>
