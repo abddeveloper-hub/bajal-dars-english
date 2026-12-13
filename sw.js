@@ -1,4 +1,4 @@
-const CACHE_NAME = 'english-practice-log-v1';
+const CACHE_NAME = 'english-practice-log-v2';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',

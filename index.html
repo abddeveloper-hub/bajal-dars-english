@@ -39,21 +39,47 @@
             }
         }
     </script>
+    <style>
+        html, body {
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .safe-top {
+            padding-top: env(safe-area-inset-top);
+        }
+        .safe-bottom {
+            padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+        }
+        @media (max-width: 639px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+    </style>
 </head>
 <body class="bg-[#FAFAFA] text-[#111827] font-sans antialiased min-h-screen flex flex-col">
 
     <!-- Header -->
-    <header class="bg-white border-b border-[#E5E7EB] sticky top-0 z-20">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#111827]">Daily English Practice Log</h1>
-                        <p class="text-sm text-gray-500 mt-0.5">Track reading, speaking, listening, extra practice, and student Q&amp;A</p>
+    <header class="bg-white border-b border-[#E5E7EB] sticky top-0 z-20 safe-top">
+        <div class="max-w-5xl mx-auto px-3.5 sm:px-6 py-3 sm:py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center justify-between gap-2 min-w-0">
+                    <div class="min-w-0">
+                        <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-[#111827] truncate">Daily English Practice Log</h1>
+                        <p class="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">Reading, speaking, listening, vocabulary &amp; Q&amp;A</p>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <button id="teacher-mode-btn" type="button" onclick="handleTeacherModeClick()"
+                            class="px-2.5 py-1.5 bg-[#FAFAFA] border border-[#E5E7EB] hover:bg-gray-100 text-gray-700 text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1 min-h-[34px]"
+                            title="Unlock Teacher Mode">
+                            <span id="teacher-mode-icon">🔒</span>
+                            <span id="teacher-mode-label">Teacher</span>
+                        </button>
                         <button id="share-app-btn" type="button" onclick="shareAppLink()"
-                            class="px-2.5 py-1.5 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1.5"
+                            class="px-2.5 py-1.5 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1.5 min-h-[34px]"
                             title="Share or copy app link">
                             <svg class="w-3.5 h-3.5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
@@ -61,18 +87,18 @@
                             <span class="hidden sm:inline">Share</span>
                         </button>
                         <button id="install-app-btn" type="button" onclick="handleInstallAppClick()"
-                            class="px-3 py-1.5 bg-accent-50 hover:bg-accent-100 text-accent-700 border border-accent-100 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5"
+                            class="px-2.5 sm:px-3 py-1.5 bg-accent-50 hover:bg-accent-100 text-accent-700 border border-accent-100 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1.5 min-h-[34px]"
                             title="Install as an app on your phone or computer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                             </svg>
-                            <span>Install App</span>
+                            <span class="hidden xs:inline sm:inline">Install</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Navigation Tabs -->
-                <nav class="flex flex-wrap items-center gap-1 bg-[#FAFAFA] p-1 rounded-lg border border-[#E5E7EB] self-start md:self-auto" aria-label="Tabs">
+                <!-- Desktop Navigation Tabs -->
+                <nav class="hidden sm:flex flex-wrap items-center gap-1 bg-[#FAFAFA] p-1 rounded-lg border border-[#E5E7EB] self-start md:self-auto" aria-label="Tabs">
                     <button id="tab-feed" onclick="switchTab('feed')" class="px-3 py-2 text-sm font-medium rounded-md transition-colors bg-accent-600 text-white">
                         Daily Feed
                     </button>
@@ -95,7 +121,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+    <main class="max-w-5xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-24 sm:py-8 flex-1">
 
         <!-- Loading Indicator -->
         <div id="loading-banner" class="mb-6 bg-white border border-[#E5E7EB] rounded-lg px-4 py-3 text-sm text-gray-600 flex items-center gap-3">
@@ -107,44 +133,74 @@
         </div>
 
         <!-- ==================== VIEW 1: DAILY FEED ==================== -->
-        <section id="view-feed" class="space-y-6">
+        <section id="view-feed" class="space-y-4 sm:space-y-6">
+            <!-- Topic / Speaking Prompt of the Day -->
+            <div id="daily-prompt-card" class="bg-gradient-to-r from-indigo-50 via-white to-indigo-50/40 border border-accent-100 rounded-xl p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-accent-600 text-white rounded-full">Today's Prompt</span>
+                            <span id="daily-prompt-updated" class="text-[11px] text-gray-400"></span>
+                        </div>
+                        <p id="daily-prompt-text" class="text-sm sm:text-base font-medium text-[#111827] mt-2 break-words">
+                            Speak for 2 minutes about what you did today and write 3 new English words you learned.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="practiceDailyPrompt()"
+                            class="flex-1 sm:flex-none px-3.5 py-2 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg transition-colors">
+                            Practice This
+                        </button>
+                        <button id="edit-prompt-btn" type="button" onclick="openPromptModal()"
+                            class="hidden px-3 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-xs font-medium rounded-lg transition-colors">
+                            Edit Prompt
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Summary Statistics Bar -->
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Pages Read</p>
-                    <p id="stat-pages" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5 sm:p-4">
+                    <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Pages Read</p>
+                    <p id="stat-pages" class="text-xl sm:text-2xl font-bold text-[#111827] mt-1 tabular-nums">0</p>
                 </div>
-                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Speaking (min)</p>
-                    <p id="stat-speaking" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5 sm:p-4">
+                    <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Speaking (min)</p>
+                    <p id="stat-speaking" class="text-xl sm:text-2xl font-bold text-[#111827] mt-1 tabular-nums">0</p>
                 </div>
-                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Listening (min)</p>
-                    <p id="stat-listening" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5 sm:p-4">
+                    <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Listening (min)</p>
+                    <p id="stat-listening" class="text-xl sm:text-2xl font-bold text-[#111827] mt-1 tabular-nums">0</p>
                 </div>
-                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Extra (min)</p>
-                    <p id="stat-extra" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5 sm:p-4">
+                    <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Extra (min)</p>
+                    <p id="stat-extra" class="text-xl sm:text-2xl font-bold text-[#111827] mt-1 tabular-nums">0</p>
                 </div>
-                <div class="bg-white border border-[#E5E7EB] rounded-lg p-4 col-span-2 lg:col-span-1">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Logs</p>
-                    <p id="stat-logs" class="text-2xl font-bold text-[#111827] mt-1">0</p>
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5 sm:p-4 col-span-2 lg:col-span-1 flex items-center justify-between lg:block">
+                    <p class="text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Total Logs</p>
+                    <p id="stat-logs" class="text-xl sm:text-2xl font-bold text-[#111827] lg:mt-1 tabular-nums">0</p>
                 </div>
             </div>
 
             <!-- Filter Bar -->
-            <div class="bg-white border border-[#E5E7EB] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
-                    <!-- Student Filter -->
-                    <div class="w-full sm:w-52">
+            <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1">
+                    <div>
                         <label for="filter-student" class="sr-only">Filter by Student</label>
                         <select id="filter-student" onchange="renderFeed()" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
                             <option value="all">All Students</option>
                         </select>
                     </div>
 
-                    <!-- Timeframe Filter -->
-                    <div class="w-full sm:w-44">
+                    <div>
+                        <label for="filter-batch" class="sr-only">Filter by Batch</label>
+                        <select id="filter-batch" onchange="renderFeed()" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
+                            <option value="all">All Batches</option>
+                        </select>
+                    </div>
+
+                    <div>
                         <label for="filter-timeframe" class="sr-only">Filter by Timeframe</label>
                         <select id="filter-timeframe" onchange="renderFeed()" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
                             <option value="all">All Time</option>
@@ -154,12 +210,12 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                    <button onclick="switchTab('doubts')" class="px-4 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-sm font-medium rounded-lg transition-colors text-center">
-                        Ask a Question
+                <div class="grid grid-cols-2 sm:flex gap-2 w-full lg:w-auto">
+                    <button onclick="switchTab('doubts')" class="px-3.5 py-2.5 sm:py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-sm font-medium rounded-lg transition-colors text-center">
+                        Ask Question
                     </button>
-                    <button onclick="switchTab('log')" class="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium rounded-lg transition-colors text-center">
-                        + Log Daily Update
+                    <button onclick="switchTab('log')" class="px-3.5 py-2.5 sm:py-2 bg-accent-600 hover:bg-accent-700 text-white text-sm font-medium rounded-lg transition-colors text-center">
+                        + Log Update
                     </button>
                 </div>
             </div>
@@ -180,14 +236,54 @@
         </section>
 
         <!-- ==================== VIEW 2: LOG UPDATE FORM ==================== -->
-        <section id="view-log" class="hidden max-w-2xl mx-auto">
-            <div class="bg-white border border-[#E5E7EB] rounded-lg p-5 sm:p-8">
-                <div class="border-b border-[#E5E7EB] pb-4 mb-6">
+        <section id="view-log" class="hidden max-w-2xl mx-auto space-y-4">
+            <!-- Prompt Reminder inside Log Update -->
+            <div id="log-prompt-banner" class="bg-accent-50/70 border border-accent-100 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-accent-700">Today's Speaking Prompt</span>
+                    <p id="log-prompt-text" class="text-xs sm:text-sm text-[#111827] mt-0.5 break-words"></p>
+                </div>
+                <button type="button" onclick="useDailyPromptInTopic()"
+                    class="self-start sm:self-center shrink-0 px-3 py-1.5 bg-white border border-accent-200 hover:bg-accent-50 text-accent-700 text-xs font-medium rounded-lg transition-colors">
+                    Use as Topic
+                </button>
+            </div>
+
+            <div class="bg-white border border-[#E5E7EB] rounded-xl p-4 sm:p-8">
+                <div class="border-b border-[#E5E7EB] pb-4 mb-5">
                     <h2 class="text-lg font-semibold text-[#111827]">Log Daily English Update</h2>
-                    <p class="text-sm text-gray-500 mt-1">Record your core practice, any extra activities, and optional questions or doubts.</p>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">Record your core practice, speaking self-check, extra activities, and doubts.</p>
                 </div>
 
-                <form id="practice-form" onsubmit="handleFormSubmit(event)" class="space-y-5">
+                <!-- Speaking Practice Studio (Voice Self-Check & Speech-to-Text) -->
+                <div class="mb-5 bg-[#FAFAFA] border border-[#E5E7EB] rounded-xl p-3.5 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-semibold text-[#111827]">Speaking Practice Studio</h3>
+                            <p class="text-[11px] sm:text-xs text-gray-500">Record to check pronunciation or dictate your English reflection.</p>
+                        </div>
+                        <span id="rec-timer" class="text-xs font-mono font-semibold text-gray-600 bg-white border border-[#E5E7EB] px-2 py-1 rounded-md tabular-nums">00:00</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="rec-toggle-btn" onclick="toggleVoiceRecording()"
+                            class="px-3 py-2 bg-white border border-[#E5E7EB] hover:bg-gray-50 text-[#111827] text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1.5">
+                            <span id="rec-dot" class="w-2 h-2 rounded-full bg-red-500"></span>
+                            <span id="rec-btn-label">Record Speaking</span>
+                        </button>
+                        <button type="button" id="dictate-btn" onclick="toggleSpeechDictation()"
+                            class="px-3 py-2 bg-white border border-[#E5E7EB] hover:bg-gray-50 text-[#111827] text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1.5">
+                            <span>🎤</span>
+                            <span id="dictate-btn-label">Dictate Reflection</span>
+                        </button>
+                        <button type="button" id="use-rec-mins-btn" onclick="useRecordedMinutes()"
+                            class="hidden px-3 py-2 bg-accent-50 hover:bg-accent-100 text-accent-700 border border-accent-100 text-xs font-medium rounded-lg transition-colors">
+                            + Add Time to Talked
+                        </button>
+                    </div>
+                    <audio id="rec-audio-preview" controls class="hidden w-full h-9"></audio>
+                </div>
+
+                <form id="practice-form" onsubmit="handleFormSubmit(event)" class="space-y-4 sm:space-y-5">
                     <!-- Student Name & Date -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="space-y-2">
@@ -449,62 +545,98 @@
             </div>
 
             <!-- Selected Student Daily Logs Panel -->
-            <div id="student-detail-panel" class="hidden bg-white border border-accent-100 rounded-lg p-5 sm:p-6 space-y-5">
+            <div id="student-detail-panel" class="hidden bg-white border border-accent-100 rounded-xl p-4 sm:p-6 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#E5E7EB] pb-4">
-                    <div>
+                    <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 id="student-detail-name" class="text-xl font-bold text-[#111827]"></h2>
+                            <h2 id="student-detail-name" class="text-lg sm:text-xl font-bold text-[#111827] break-words"></h2>
                             <span id="student-detail-batch" class="hidden px-2.5 py-0.5 text-xs font-medium bg-accent-50 text-accent-700 border border-accent-100 rounded-full"></span>
+                            <span id="student-detail-streak" class="hidden px-2.5 py-0.5 text-xs font-medium bg-orange-50 text-orange-700 border border-orange-200 rounded-full"></span>
+                            <span id="student-detail-today" class="px-2.5 py-0.5 text-xs font-medium rounded-full"></span>
                         </div>
-                        <p id="student-detail-goal" class="hidden text-sm text-gray-600 mt-1"></p>
+                        <p id="student-detail-goal" class="hidden text-xs sm:text-sm text-gray-600 mt-1.5 break-words"></p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                         <button id="student-detail-log-btn" type="button"
-                            class="px-3.5 py-2 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg transition-colors">
+                            class="px-3 py-2 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg transition-colors text-center">
                             + Log Update
                         </button>
                         <button id="student-detail-doubt-btn" type="button"
-                            class="px-3.5 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-xs font-medium rounded-lg transition-colors">
+                            class="px-3 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-xs font-medium rounded-lg transition-colors text-center">
                             Ask Question
                         </button>
+                        <button id="student-detail-copy-btn" type="button"
+                            class="px-3 py-2 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs font-medium rounded-lg transition-colors text-center">
+                            Copy WhatsApp Report
+                        </button>
                         <button type="button" onclick="closeStudentProfile()"
-                            class="px-3 py-2 text-xs font-medium text-gray-500 hover:text-[#111827]">
+                            class="px-3 py-2 text-xs font-medium text-gray-500 hover:text-[#111827] text-center">
                             Close
                         </button>
                     </div>
                 </div>
 
                 <!-- Student Stats -->
-                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
-                        <p class="text-[11px] font-medium text-gray-500 uppercase">Logs</p>
-                        <p id="student-detail-stat-logs" class="text-lg font-bold text-[#111827]">0</p>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-2.5">
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-2.5 sm:p-3">
+                        <p class="text-[10px] sm:text-[11px] font-medium text-gray-500 uppercase">Logs</p>
+                        <p id="student-detail-stat-logs" class="text-base sm:text-lg font-bold text-[#111827] tabular-nums">0</p>
                     </div>
-                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
-                        <p class="text-[11px] font-medium text-gray-500 uppercase">Pages</p>
-                        <p id="student-detail-stat-pages" class="text-lg font-bold text-[#111827]">0</p>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-2.5 sm:p-3">
+                        <p class="text-[10px] sm:text-[11px] font-medium text-gray-500 uppercase">Pages</p>
+                        <p id="student-detail-stat-pages" class="text-base sm:text-lg font-bold text-[#111827] tabular-nums">0</p>
                     </div>
-                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
-                        <p class="text-[11px] font-medium text-gray-500 uppercase">Talked</p>
-                        <p id="student-detail-stat-speaking" class="text-lg font-bold text-[#111827]">0m</p>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-2.5 sm:p-3">
+                        <p class="text-[10px] sm:text-[11px] font-medium text-gray-500 uppercase">Talked</p>
+                        <p id="student-detail-stat-speaking" class="text-base sm:text-lg font-bold text-[#111827] tabular-nums">0m</p>
                     </div>
-                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
-                        <p class="text-[11px] font-medium text-gray-500 uppercase">Listened</p>
-                        <p id="student-detail-stat-listening" class="text-lg font-bold text-[#111827]">0m</p>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-2.5 sm:p-3">
+                        <p class="text-[10px] sm:text-[11px] font-medium text-gray-500 uppercase">Listened</p>
+                        <p id="student-detail-stat-listening" class="text-base sm:text-lg font-bold text-[#111827] tabular-nums">0m</p>
                     </div>
-                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
-                        <p class="text-[11px] font-medium text-gray-500 uppercase">Extra</p>
-                        <p id="student-detail-stat-extra" class="text-lg font-bold text-[#111827]">0m</p>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-2.5 sm:p-3">
+                        <p class="text-[10px] sm:text-[11px] font-medium text-gray-500 uppercase">Extra</p>
+                        <p id="student-detail-stat-extra" class="text-base sm:text-lg font-bold text-[#111827] tabular-nums">0m</p>
                     </div>
-                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
-                        <p class="text-[11px] font-medium text-gray-500 uppercase">Doubts</p>
-                        <p id="student-detail-stat-doubts" class="text-lg font-bold text-[#111827]">0</p>
+                    <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-2.5 sm:p-3">
+                        <p class="text-[10px] sm:text-[11px] font-medium text-gray-500 uppercase">Doubts</p>
+                        <p id="student-detail-stat-doubts" class="text-base sm:text-lg font-bold text-[#111827] tabular-nums">0</p>
                     </div>
                 </div>
 
+                <!-- Student's Personal Vocabulary Bank -->
+                <div class="space-y-3 pt-2 border-t border-[#E5E7EB]">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm font-semibold text-[#111827] uppercase tracking-wider">Vocabulary Bank</h3>
+                            <span id="student-detail-vocab-count" class="px-2 py-0.5 text-[11px] font-medium bg-[#FAFAFA] border border-[#E5E7EB] text-gray-600 rounded-full">0 words</span>
+                        </div>
+                        <input type="text" id="vocab-search-input" oninput="renderStudentVocab()" placeholder="Search words..."
+                            class="w-full sm:w-48 bg-white border border-[#E5E7EB] rounded-lg px-3 py-1.5 text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                    </div>
+
+                    <form id="vocab-add-form" onsubmit="handleAddVocabSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3">
+                        <input type="text" id="vocab-word-input" required placeholder="Word (e.g., resilient)"
+                            class="sm:col-span-3 bg-white border border-[#E5E7EB] rounded-md px-3 py-1.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                        <input type="text" id="vocab-meaning-input" placeholder="Meaning (optional)"
+                            class="sm:col-span-4 bg-white border border-[#E5E7EB] rounded-md px-3 py-1.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                        <input type="text" id="vocab-example-input" placeholder="Example sentence (optional)"
+                            class="sm:col-span-3 bg-white border border-[#E5E7EB] rounded-md px-3 py-1.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                        <button type="submit" id="vocab-submit-btn"
+                            class="sm:col-span-2 px-3 py-1.5 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-md transition-colors">
+                            + Add Word
+                        </button>
+                    </form>
+
+                    <div id="student-detail-vocab" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    <p id="student-detail-vocab-empty" class="hidden text-xs text-gray-500 bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-4 text-center">
+                        No vocabulary words recorded yet. Add words here or inside a daily log.
+                    </p>
+                </div>
+
                 <!-- Student's Daily Logs -->
-                <div class="space-y-3">
+                <div class="space-y-3 pt-2 border-t border-[#E5E7EB]">
                     <h3 class="text-sm font-semibold text-[#111827] uppercase tracking-wider">Daily Practice Logs</h3>
                     <div id="student-detail-logs" class="space-y-3"></div>
                     <p id="student-detail-logs-empty" class="hidden text-sm text-gray-500 bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-6 text-center">
@@ -519,13 +651,33 @@
                 </div>
             </div>
 
-            <!-- Students Roster Grid -->
+            <!-- Students Roster Filters & Grid -->
             <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-semibold text-gray-600 uppercase tracking-wider">All Students</h3>
-                    <span id="students-count" class="text-xs text-gray-500">0 students</span>
+                <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5 sm:p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm font-semibold text-[#111827] uppercase tracking-wider">All Students</h3>
+                            <span id="students-count" class="text-xs text-gray-500">0 students</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5" id="students-checkin-pills">
+                            <button type="button" onclick="setStudentStatusFilter('all')" data-checkin-filter="all"
+                                class="px-2.5 py-1 text-xs font-medium rounded-full bg-accent-600 text-white transition-colors">All</button>
+                            <button type="button" onclick="setStudentStatusFilter('logged')" data-checkin-filter="logged"
+                                class="px-2.5 py-1 text-xs font-medium rounded-full bg-[#FAFAFA] border border-[#E5E7EB] text-gray-700 hover:bg-gray-100 transition-colors">Logged Today</button>
+                            <button type="button" onclick="setStudentStatusFilter('pending')" data-checkin-filter="pending"
+                                class="px-2.5 py-1 text-xs font-medium rounded-full bg-[#FAFAFA] border border-[#E5E7EB] text-gray-700 hover:bg-gray-100 transition-colors">Pending Today</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="students-search" oninput="renderStudents()" placeholder="Search student name or goal..."
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                        <select id="students-filter-batch" onchange="renderStudents()"
+                            class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                            <option value="all">All Batches</option>
+                        </select>
+                    </div>
                 </div>
-                <div id="students-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div id="students-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                     <!-- Student cards injected dynamically -->
                 </div>
                 <div id="students-empty" class="hidden bg-white border border-[#E5E7EB] rounded-lg p-10 text-center">
@@ -537,44 +689,60 @@
 
         <!-- ==================== VIEW 5: STUDENT SUMMARY (TEACHER OVERVIEW) ==================== -->
         <section id="view-summary" class="hidden space-y-4">
-            <div class="bg-white border border-[#E5E7EB] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="bg-white border border-[#E5E7EB] rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-base font-semibold text-[#111827]">Student Progress Overview</h2>
-                    <p class="text-sm text-gray-500 mt-0.5">Click any column header to sort. Export all logs as a spreadsheet.</p>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Tap any column header to sort, filter by batch, or share today's class summary.</p>
                 </div>
-                <button onclick="exportCSV()" class="px-4 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-sm font-medium rounded-lg transition-colors inline-flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                    </svg>
-                    Export CSV
-                </button>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <select id="summary-filter-batch" onchange="renderSummaryTable()"
+                        class="bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                        <option value="all">All Batches</option>
+                    </select>
+                    <button type="button" onclick="copyClassSummary()"
+                        class="px-3.5 py-2 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-sm font-medium rounded-lg transition-colors text-center">
+                        Copy Today's Report
+                    </button>
+                    <button onclick="exportCSV()" class="px-4 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-sm font-medium rounded-lg transition-colors inline-flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Export CSV
+                    </button>
+                </div>
             </div>
 
             <!-- Sortable Table -->
-            <div class="bg-white border border-[#E5E7EB] rounded-lg overflow-hidden">
+            <div class="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table class="w-full text-left border-collapse min-w-[680px]">
                         <thead>
                             <tr class="bg-[#FAFAFA] border-b border-[#E5E7EB] text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                 <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none" onclick="sortSummary('name')">
-                                    Student Name <span id="sort-icon-name" class="ml-1 text-gray-400"></span>
+                                    Student <span id="sort-icon-name" class="ml-1 text-gray-400"></span>
                                 </th>
-                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('logs')">
-                                    Total Logs <span id="sort-icon-logs" class="ml-1 text-gray-400"></span>
+                                <th class="py-3.5 px-3 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('streak')">
+                                    Streak <span id="sort-icon-streak" class="ml-1 text-gray-400"></span>
                                 </th>
-                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('pages')">
-                                    Pages Read <span id="sort-icon-pages" class="ml-1 text-gray-400"></span>
+                                <th class="py-3.5 px-3 cursor-pointer hover:text-[#111827] select-none text-center" onclick="sortSummary('loggedToday')">
+                                    Today <span id="sort-icon-loggedToday" class="ml-1 text-gray-400"></span>
                                 </th>
-                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('speaking')">
-                                    Speaking (min) <span id="sort-icon-speaking" class="ml-1 text-gray-400"></span>
+                                <th class="py-3.5 px-3 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('logs')">
+                                    Logs <span id="sort-icon-logs" class="ml-1 text-gray-400"></span>
                                 </th>
-                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('listening')">
-                                    Listening (min) <span id="sort-icon-listening" class="ml-1 text-gray-400"></span>
+                                <th class="py-3.5 px-3 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('pages')">
+                                    Pages <span id="sort-icon-pages" class="ml-1 text-gray-400"></span>
                                 </th>
-                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('extra')">
-                                    Extra (min) <span id="sort-icon-extra" class="ml-1 text-gray-400"></span>
+                                <th class="py-3.5 px-3 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('speaking')">
+                                    Talk (m) <span id="sort-icon-speaking" class="ml-1 text-gray-400"></span>
                                 </th>
-                                <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('doubts')">
+                                <th class="py-3.5 px-3 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('listening')">
+                                    Listen (m) <span id="sort-icon-listening" class="ml-1 text-gray-400"></span>
+                                </th>
+                                <th class="py-3.5 px-3 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('extra')">
+                                    Extra (m) <span id="sort-icon-extra" class="ml-1 text-gray-400"></span>
+                                </th>
+                                <th class="py-3.5 px-3 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('doubts')">
                                     Doubts <span id="sort-icon-doubts" class="ml-1 text-gray-400"></span>
                                 </th>
                                 <th class="py-3.5 px-4 cursor-pointer hover:text-[#111827] select-none text-right" onclick="sortSummary('lastActive')">
@@ -594,6 +762,38 @@
         </section>
 
     </main>
+
+    <!-- Mobile Fixed Bottom Navigation -->
+    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E5E7EB] safe-bottom" aria-label="Mobile Navigation">
+        <div class="grid grid-cols-5 gap-0.5 px-1 pt-1">
+            <button id="mob-tab-feed" type="button" onclick="switchTab('feed')"
+                class="flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium text-accent-600 bg-accent-50/70 transition-colors">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"></path></svg>
+                <span>Feed</span>
+            </button>
+            <button id="mob-tab-students" type="button" onclick="switchTab('students')"
+                class="flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium text-gray-500 transition-colors">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span>Students</span>
+            </button>
+            <button id="mob-tab-log" type="button" onclick="switchTab('log')"
+                class="flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium text-gray-500 transition-colors">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <span>Log</span>
+            </button>
+            <button id="mob-tab-doubts" type="button" onclick="switchTab('doubts')"
+                class="relative flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium text-gray-500 transition-colors">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                <span>Doubts</span>
+                <span id="mob-doubts-badge" class="hidden absolute top-1 right-2.5 px-1.5 py-0 text-[10px] font-bold rounded-full bg-amber-500 text-white leading-4">0</span>
+            </button>
+            <button id="mob-tab-summary" type="button" onclick="switchTab('summary')"
+                class="flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium text-gray-500 transition-colors">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                <span>Summary</span>
+            </button>
+        </div>
+    </nav>
 
     <!-- Delete Confirmation Modal -->
     <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
@@ -661,8 +861,129 @@
         </div>
     </div>
 
+    <!-- Teacher Mode PIN Modal -->
+    <div id="teacher-pin-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl max-w-sm w-full p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 id="teacher-pin-title" class="text-base font-semibold text-[#111827]">Teacher Mode</h3>
+                    <p id="teacher-pin-subtitle" class="text-xs text-gray-500 mt-0.5">Enter teacher PIN to unlock delete, prompt editing, and reply tools (default: 1234).</p>
+                </div>
+                <button type="button" onclick="closeTeacherPinModal()" class="text-gray-400 hover:text-[#111827] text-sm px-1">✕</button>
+            </div>
+
+            <form id="teacher-pin-form" onsubmit="handleTeacherPinSubmit(event)" class="space-y-3">
+                <input type="password" id="teacher-pin-input" inputmode="numeric" maxlength="12" required placeholder="Enter Teacher PIN"
+                    class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeTeacherPinModal()" class="px-3.5 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-gray-700 text-xs font-medium rounded-lg">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg">Unlock</button>
+                </div>
+            </form>
+
+            <div id="teacher-unlocked-controls" class="hidden space-y-3 pt-3 border-t border-[#E5E7EB]">
+                <form onsubmit="handleChangePinSubmit(event)" class="space-y-2">
+                    <label for="teacher-new-pin" class="block text-xs font-medium text-gray-700">Change Teacher PIN</label>
+                    <div class="flex gap-2">
+                        <input type="password" id="teacher-new-pin" inputmode="numeric" minlength="4" maxlength="12" required placeholder="New PIN (min 4 digits)"
+                            class="flex-1 bg-white border border-[#E5E7EB] rounded-lg px-3 py-1.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
+                        <button type="submit" class="px-3 py-1.5 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg shrink-0">Save PIN</button>
+                    </div>
+                </form>
+                <button type="button" onclick="lockTeacherMode()" class="w-full px-3.5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-medium rounded-lg">
+                    Lock Teacher Mode
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Daily Prompt Modal -->
+    <div id="prompt-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl max-w-md w-full p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-semibold text-[#111827]">Edit Today's Practice Prompt</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Shown to all students on Daily Feed and Log Update.</p>
+                </div>
+                <button type="button" onclick="closePromptModal()" class="text-gray-400 hover:text-[#111827] text-sm px-1">✕</button>
+            </div>
+            <form onsubmit="handlePromptSubmit(event)" class="space-y-3">
+                <textarea id="prompt-modal-input" rows="3" required placeholder="e.g., Speak for 2 minutes about your favorite movie and write 5 new words."
+                    class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 resize-y"></textarea>
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" onclick="closePromptModal()" class="px-3.5 py-2 bg-white border border-[#E5E7EB] text-gray-700 text-xs font-medium rounded-lg">Cancel</button>
+                    <button type="submit" id="prompt-save-btn" class="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg">Save Prompt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Log Modal -->
+    <div id="edit-log-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl max-w-lg w-full p-4 sm:p-6 space-y-4 my-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+                <div>
+                    <h3 class="text-base font-semibold text-[#111827]">Edit Daily Log</h3>
+                    <p id="edit-log-student-label" class="text-xs text-gray-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeEditLogModal()" class="text-gray-400 hover:text-[#111827] text-sm px-1">✕</button>
+            </div>
+            <form id="edit-log-form" onsubmit="handleEditLogSubmit(event)" class="space-y-3">
+                <input type="hidden" id="edit-log-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-log-date" class="block text-xs font-medium text-[#111827] mb-1">Date</label>
+                        <input type="date" id="edit-log-date" required class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827]">
+                    </div>
+                    <div>
+                        <label for="edit-log-topic" class="block text-xs font-medium text-[#111827] mb-1">Topic / Book</label>
+                        <input type="text" id="edit-log-topic" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827]">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div>
+                        <label for="edit-log-pages" class="block text-xs font-medium text-[#111827] mb-1">Pages</label>
+                        <input type="number" id="edit-log-pages" min="0" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827]">
+                    </div>
+                    <div>
+                        <label for="edit-log-speaking" class="block text-xs font-medium text-[#111827] mb-1">Talked (m)</label>
+                        <input type="number" id="edit-log-speaking" min="0" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827]">
+                    </div>
+                    <div>
+                        <label for="edit-log-listening" class="block text-xs font-medium text-[#111827] mb-1">Listened (m)</label>
+                        <input type="number" id="edit-log-listening" min="0" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827]">
+                    </div>
+                    <div>
+                        <label for="edit-log-extra-min" class="block text-xs font-medium text-[#111827] mb-1">Extra (m)</label>
+                        <input type="number" id="edit-log-extra-min" min="0" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827]">
+                    </div>
+                </div>
+                <div>
+                    <label for="edit-log-words" class="block text-xs font-medium text-[#111827] mb-1">New Words (comma-separated)</label>
+                    <input type="text" id="edit-log-words" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827]">
+                </div>
+                <div>
+                    <label for="edit-log-extra" class="block text-xs font-medium text-[#111827] mb-1">Extra Practice</label>
+                    <textarea id="edit-log-extra" rows="2" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] resize-y"></textarea>
+                </div>
+                <div>
+                    <label for="edit-log-note" class="block text-xs font-medium text-[#111827] mb-1">Reflection Note</label>
+                    <textarea id="edit-log-note" rows="2" class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] resize-y"></textarea>
+                </div>
+                <div>
+                    <label for="edit-log-doubt" class="block text-xs font-medium text-[#111827] mb-1">Question / Doubt</label>
+                    <textarea id="edit-log-doubt" rows="2" class="w-full bg-amber-50/40 border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] resize-y"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditLogModal()" class="px-3.5 py-2 bg-white border border-[#E5E7EB] text-gray-700 text-xs font-medium rounded-lg">Cancel</button>
+                    <button type="submit" id="edit-log-save-btn" class="px-4 py-2 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#111827] text-white text-sm font-medium px-4 py-3 rounded-lg border border-gray-800 max-w-xs">
+    <div id="toast" class="hidden fixed bottom-20 sm:bottom-5 inset-x-4 sm:inset-x-auto sm:right-5 z-50 bg-[#111827] text-white text-sm font-medium px-4 py-3 rounded-lg border border-gray-800 sm:max-w-xs text-center sm:text-left shadow-lg">
         <span id="toast-message"></span>
     </div>
 
@@ -699,6 +1020,8 @@
 
         const LOCAL_NAME_KEY = 'daily-english-practice-log:student-name';
         const LOCAL_TEACHER_KEY = 'daily-english-practice-log:teacher-name';
+        const SESSION_TEACHER_UNLOCKED_KEY = 'daily-english-practice-log:teacher-unlocked';
+        const DEFAULT_DAILY_PROMPT = 'Speak for 2 minutes about what you did today and write 3 new English words you learned.';
         let db = null;
         let auth = null;
         let analytics = null;
@@ -706,8 +1029,14 @@
         let allLogs = [];
         let allDoubts = [];
         let allStudents = [];
+        let allVocab = [];
+        let dailyPromptData = { prompt: DEFAULT_DAILY_PROMPT, updatedAt: 0 };
+        let teacherPinValue = '1234';
+        let isTeacherUnlocked = sessionStorage.getItem(SESSION_TEACHER_UNLOCKED_KEY) === '1';
+        let pendingTeacherAction = null;
+        let studentCheckinFilter = 'all';
         let selectedStudentKey = null;
-        let pendingDelete = null; // { kind: 'log' | 'doubt' | 'student', id: string }
+        let pendingDelete = null; // { kind: 'log' | 'doubt' | 'student' | 'vocab', id: string }
         let currentSort = { key: 'pages', direction: 'desc' };
 
         function getTodayDateString() {
@@ -823,6 +1152,180 @@
             allDoubts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         }
 
+        function sortVocabList() {
+            allVocab.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        function updateTeacherModeUI() {
+            const btn = document.getElementById('teacher-mode-btn');
+            const icon = document.getElementById('teacher-mode-icon');
+            const label = document.getElementById('teacher-mode-label');
+            const editPromptBtn = document.getElementById('edit-prompt-btn');
+            if (btn && icon && label) {
+                if (isTeacherUnlocked) {
+                    btn.className = "px-2.5 py-1.5 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-lg transition-colors inline-flex items-center gap-1 min-h-[34px]";
+                    icon.textContent = '🔓';
+                    label.textContent = 'Teacher ✓';
+                } else {
+                    btn.className = "px-2.5 py-1.5 bg-[#FAFAFA] border border-[#E5E7EB] hover:bg-gray-100 text-gray-700 text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1 min-h-[34px]";
+                    icon.textContent = '🔒';
+                    label.textContent = 'Teacher';
+                }
+            }
+            if (editPromptBtn) {
+                editPromptBtn.classList.toggle('hidden', !isTeacherUnlocked);
+            }
+        }
+
+        function renderDailyPromptUI() {
+            const text = (dailyPromptData?.prompt || '').trim() || DEFAULT_DAILY_PROMPT;
+            const feedEl = document.getElementById('daily-prompt-text');
+            const logEl = document.getElementById('log-prompt-text');
+            const updatedEl = document.getElementById('daily-prompt-updated');
+            if (feedEl) feedEl.textContent = text;
+            if (logEl) logEl.textContent = text;
+            if (updatedEl) {
+                updatedEl.textContent = dailyPromptData?.updatedAt ? `Updated ${formatTimestamp(dailyPromptData.updatedAt)}` : '';
+            }
+        }
+
+        function requireTeacherMode(actionFn) {
+            if (isTeacherUnlocked) {
+                actionFn();
+                return;
+            }
+            pendingTeacherAction = actionFn;
+            window.handleTeacherModeClick();
+        }
+
+        window.handleTeacherModeClick = function() {
+            const modal = document.getElementById('teacher-pin-modal');
+            const form = document.getElementById('teacher-pin-form');
+            const unlockedControls = document.getElementById('teacher-unlocked-controls');
+            const title = document.getElementById('teacher-pin-title');
+            const subtitle = document.getElementById('teacher-pin-subtitle');
+            if (isTeacherUnlocked) {
+                title.textContent = 'Teacher Mode Active';
+                subtitle.textContent = 'You can delete entries, edit the daily prompt, and reply as Teacher.';
+                form.classList.add('hidden');
+                unlockedControls.classList.remove('hidden');
+            } else {
+                title.textContent = 'Unlock Teacher Mode';
+                subtitle.textContent = 'Enter teacher PIN to unlock delete, prompt editing, and reply tools (default: 1234).';
+                form.classList.remove('hidden');
+                unlockedControls.classList.add('hidden');
+                document.getElementById('teacher-pin-input').value = '';
+            }
+            modal.classList.remove('hidden');
+            if (!isTeacherUnlocked) {
+                setTimeout(() => document.getElementById('teacher-pin-input')?.focus(), 50);
+            }
+        };
+
+        window.closeTeacherPinModal = function() {
+            pendingTeacherAction = null;
+            document.getElementById('teacher-pin-modal')?.classList.add('hidden');
+        };
+
+        window.handleTeacherPinSubmit = function(event) {
+            event.preventDefault();
+            const entered = document.getElementById('teacher-pin-input').value.trim();
+            if (entered !== teacherPinValue) {
+                showToast("Incorrect Teacher PIN.");
+                return;
+            }
+            isTeacherUnlocked = true;
+            sessionStorage.setItem(SESSION_TEACHER_UNLOCKED_KEY, '1');
+            updateTeacherModeUI();
+            renderAll();
+            const nextAction = pendingTeacherAction;
+            pendingTeacherAction = null;
+            document.getElementById('teacher-pin-modal')?.classList.add('hidden');
+            showToast("Teacher Mode unlocked.");
+            if (typeof nextAction === 'function') nextAction();
+        };
+
+        window.lockTeacherMode = function() {
+            isTeacherUnlocked = false;
+            sessionStorage.removeItem(SESSION_TEACHER_UNLOCKED_KEY);
+            updateTeacherModeUI();
+            renderAll();
+            closeTeacherPinModal();
+            showToast("Teacher Mode locked.");
+        };
+
+        window.handleChangePinSubmit = async function(event) {
+            event.preventDefault();
+            if (!db || !isTeacherUnlocked) return;
+            const newPin = document.getElementById('teacher-new-pin').value.trim();
+            if (newPin.length < 4) {
+                showToast("PIN must be at least 4 characters.");
+                return;
+            }
+            try {
+                await withTimeout(setDoc(getPublicDoc('app_settings', 'teacher_config'), {
+                    pin: newPin,
+                    updatedAt: Date.now()
+                }, { merge: true }), 15000, 'Saving PIN');
+                teacherPinValue = newPin;
+                document.getElementById('teacher-new-pin').value = '';
+                closeTeacherPinModal();
+                showToast("Teacher PIN updated.");
+            } catch (err) {
+                console.error("Error updating PIN:", err);
+                showToast(`Failed to update PIN (${err?.code || 'error'}).`);
+            }
+        };
+
+        window.practiceDailyPrompt = function() {
+            window.useDailyPromptInTopic();
+            window.switchTab('log');
+        };
+
+        window.useDailyPromptInTopic = function() {
+            const promptText = (dailyPromptData?.prompt || '').trim() || DEFAULT_DAILY_PROMPT;
+            const topicInput = document.getElementById('input-topic');
+            if (topicInput) {
+                topicInput.value = `Prompt: ${promptText}`;
+            }
+            showToast("Prompt added to Topic.");
+        };
+
+        window.openPromptModal = function() {
+            requireTeacherMode(() => {
+                document.getElementById('prompt-modal-input').value = (dailyPromptData?.prompt || '').trim() || DEFAULT_DAILY_PROMPT;
+                document.getElementById('prompt-modal').classList.remove('hidden');
+            });
+        };
+
+        window.closePromptModal = function() {
+            document.getElementById('prompt-modal')?.classList.add('hidden');
+        };
+
+        window.handlePromptSubmit = async function(event) {
+            event.preventDefault();
+            if (!db || !isTeacherUnlocked) return;
+            const promptText = document.getElementById('prompt-modal-input').value.trim();
+            if (!promptText) return;
+            const btn = document.getElementById('prompt-save-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            try {
+                const payload = { prompt: promptText, updatedAt: Date.now(), author: getTeacherDisplayName() };
+                await withTimeout(setDoc(getPublicDoc('app_settings', 'daily_prompt'), payload, { merge: true }), 15000, 'Saving prompt');
+                dailyPromptData = payload;
+                renderDailyPromptUI();
+                closePromptModal();
+                showToast("Today's prompt updated.");
+            } catch (err) {
+                console.error("Error saving prompt:", err);
+                showToast(`Could not save prompt (${err?.code || 'error'}).`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save Prompt';
+            }
+        };
+
         function createEntryId() {
             return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         }
@@ -847,6 +1350,8 @@
         }
 
         function renderAll() {
+            updateTeacherModeUI();
+            renderDailyPromptUI();
             populateStudentFilters();
             renderFeed();
             renderStudents();
@@ -915,6 +1420,23 @@
                     {
                         colName: 'student_doubts',
                         assign: (items) => { allDoubts = items; sortDoubtsList(); }
+                    },
+                    {
+                        colName: 'student_vocab',
+                        assign: (items) => { allVocab = items; sortVocabList(); }
+                    },
+                    {
+                        colName: 'app_settings',
+                        assign: (items) => {
+                            const promptDoc = items.find(i => i.id === 'daily_prompt');
+                            if (promptDoc?.prompt) {
+                                dailyPromptData = promptDoc;
+                            }
+                            const configDoc = items.find(i => i.id === 'teacher_config');
+                            if (configDoc?.pin) {
+                                teacherPinValue = String(configDoc.pin);
+                            }
+                        }
                     }
                 ];
 
@@ -1028,25 +1550,37 @@
             }
         }
 
-        // Tab Switching
+        // Tab Switching (Desktop & Mobile Bottom Nav)
         window.switchTab = function(tabName) {
             const views = ['feed', 'students', 'log', 'doubts', 'summary'];
             views.forEach(v => {
                 const viewEl = document.getElementById(`view-${v}`);
                 const tabEl = document.getElementById(`tab-${v}`);
+                const mobEl = document.getElementById(`mob-tab-${v}`);
                 const isBadgeTab = v === 'doubts';
-                if (v === tabName) {
-                    viewEl.classList.remove('hidden');
-                    tabEl.className = isBadgeTab
-                        ? "px-3 py-2 text-sm font-medium rounded-md transition-colors bg-accent-600 text-white inline-flex items-center gap-1.5"
-                        : "px-3 py-2 text-sm font-medium rounded-md transition-colors bg-accent-600 text-white";
-                } else {
-                    viewEl.classList.add('hidden');
-                    tabEl.className = isBadgeTab
-                        ? "px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white inline-flex items-center gap-1.5"
-                        : "px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white";
+                const isActive = v === tabName;
+                if (viewEl) viewEl.classList.toggle('hidden', !isActive);
+                if (tabEl) {
+                    if (isActive) {
+                        tabEl.className = isBadgeTab
+                            ? "px-3 py-2 text-sm font-medium rounded-md transition-colors bg-accent-600 text-white inline-flex items-center gap-1.5"
+                            : "px-3 py-2 text-sm font-medium rounded-md transition-colors bg-accent-600 text-white";
+                    } else {
+                        tabEl.className = isBadgeTab
+                            ? "px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white inline-flex items-center gap-1.5"
+                            : "px-3 py-2 text-sm font-medium rounded-md transition-colors text-gray-600 hover:text-[#111827] hover:bg-white";
+                    }
+                }
+                if (mobEl) {
+                    const baseMob = isBadgeTab
+                        ? "relative flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium transition-colors"
+                        : "flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium transition-colors";
+                    mobEl.className = isActive
+                        ? `${baseMob} text-accent-600 bg-accent-50/70`
+                        : `${baseMob} text-gray-500`;
                 }
             });
+            window.scrollTo({ top: 0, behavior: 'instant' });
         };
 
         window.openStudentProfile = function(studentName) {
@@ -1109,19 +1643,55 @@
                 const matched = uniqueNames.find(n => n.toLowerCase() === typedVal);
                 select.value = matched || '';
             });
+
+            const batchMap = new Map();
+            allStudents.forEach(s => {
+                const b = normalizeStudentName(s.batch);
+                if (b && !batchMap.has(b.toLowerCase())) batchMap.set(b.toLowerCase(), b);
+            });
+            const uniqueBatches = [...batchMap.values()].sort((a, b) => a.localeCompare(b));
+            ['filter-batch', 'students-filter-batch', 'summary-filter-batch'].forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (!select) return;
+                const currentVal = select.value;
+                select.innerHTML = '<option value="all">All Batches</option>';
+                uniqueBatches.forEach(batch => {
+                    const option = document.createElement('option');
+                    option.value = batch;
+                    option.textContent = batch;
+                    select.appendChild(option);
+                });
+                const matched = uniqueBatches.find(b => b.toLowerCase() === currentVal.toLowerCase());
+                select.value = matched || 'all';
+            });
+        }
+
+        function getStudentBatchMap() {
+            const map = new Map();
+            allStudents.forEach(s => {
+                const key = normalizeStudentName(s.name).toLowerCase();
+                if (key) map.set(key, normalizeStudentName(s.batch));
+            });
+            return map;
         }
 
         function getFilteredLogs() {
             const studentFilter = document.getElementById('filter-student')?.value || 'all';
+            const batchFilter = document.getElementById('filter-batch')?.value || 'all';
             const timeframeFilter = document.getElementById('filter-timeframe')?.value || 'all';
             const todayStr = getTodayDateString();
+            const batchMap = getStudentBatchMap();
 
             const sevenDaysAgo = new Date();
             sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
             const sevenDaysStr = `${sevenDaysAgo.getFullYear()}-${String(sevenDaysAgo.getMonth() + 1).padStart(2, '0')}-${String(sevenDaysAgo.getDate()).padStart(2, '0')}`;
 
             return allLogs.filter(log => {
-                if (studentFilter !== 'all' && normalizeStudentName(log.studentName).toLowerCase() !== studentFilter.toLowerCase()) {
+                const studentKey = normalizeStudentName(log.studentName).toLowerCase();
+                if (studentFilter !== 'all' && studentKey !== studentFilter.toLowerCase()) {
+                    return false;
+                }
+                if (batchFilter !== 'all' && (batchMap.get(studentKey) || '').toLowerCase() !== batchFilter.toLowerCase()) {
                     return false;
                 }
                 if (timeframeFilter === 'today' && log.date !== todayStr) {
@@ -1228,47 +1798,53 @@
             const totalExtraMins = getLogExtraMinutes(log);
 
             return `
-                <article class="bg-white border border-[#E5E7EB] rounded-lg p-4 sm:p-5" data-log-card="${escapeHTML(log.id)}">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
+                <article class="bg-white border border-[#E5E7EB] rounded-xl p-4 sm:p-5" data-log-card="${escapeHTML(log.id)}">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4">
+                        <div class="min-w-0">
                             <button type="button" data-action="open-student" data-student="${escapeHTML(log.studentName)}"
-                                class="text-base font-semibold text-[#111827] hover:text-accent-600 transition-colors text-left">
+                                class="text-base font-semibold text-[#111827] hover:text-accent-600 transition-colors text-left break-words">
                                 ${escapeHTML(log.studentName)}
                             </button>
                             <p class="text-xs text-gray-500 mt-0.5">${formatDisplayDate(log.date)}</p>
                         </div>
-                        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                        <div class="flex items-center gap-1.5 flex-wrap">
                             <button type="button" data-action="toggle-extra" data-id="${escapeHTML(log.id)}"
-                                class="text-xs text-accent-600 hover:text-accent-700 px-2.5 py-1 rounded-md bg-accent-50 hover:bg-accent-100 transition-colors font-medium">
-                                + Add Extra
+                                class="text-xs text-accent-600 hover:text-accent-700 px-2.5 py-1.5 rounded-md bg-accent-50 hover:bg-accent-100 transition-colors font-medium">
+                                + Extra
                             </button>
                             <button type="button" data-action="toggle-log-reply" data-id="${escapeHTML(log.id)}"
-                                class="text-xs text-gray-700 hover:text-[#111827] px-2.5 py-1 rounded-md border border-[#E5E7EB] hover:bg-[#FAFAFA] transition-colors font-medium">
+                                class="text-xs text-gray-700 hover:text-[#111827] px-2.5 py-1.5 rounded-md border border-[#E5E7EB] hover:bg-[#FAFAFA] transition-colors font-medium">
                                 Reply / Ask
                             </button>
-                            <button type="button" data-action="delete-log" data-id="${escapeHTML(log.id)}" title="Delete entry"
-                                class="text-xs text-gray-400 hover:text-red-600 px-2 py-1 rounded-md hover:bg-red-50 transition-colors">
-                                Delete
+                            <button type="button" data-action="edit-log" data-id="${escapeHTML(log.id)}"
+                                class="text-xs text-gray-600 hover:text-[#111827] px-2.5 py-1.5 rounded-md border border-[#E5E7EB] hover:bg-[#FAFAFA] transition-colors font-medium">
+                                Edit
                             </button>
+                            ${isTeacherUnlocked ? `
+                                <button type="button" data-action="delete-log" data-id="${escapeHTML(log.id)}" title="Delete entry"
+                                    class="text-xs text-red-500 hover:text-red-700 px-2 py-1.5 rounded-md hover:bg-red-50 transition-colors">
+                                    Delete
+                                </button>
+                            ` : ''}
                         </div>
                     </div>
 
-                    <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 border-t border-b border-[#E5E7EB] py-3">
+                    <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 border-t border-b border-[#E5E7EB] py-3">
                         <div>
-                            <span class="block text-xs text-gray-500">Pages Read</span>
-                            <span class="text-sm font-semibold text-[#111827]">${Number(log.pagesRead) || 0}</span>
+                            <span class="block text-[11px] sm:text-xs text-gray-500">Pages Read</span>
+                            <span class="text-sm font-semibold text-[#111827] tabular-nums">${Number(log.pagesRead) || 0}</span>
                         </div>
                         <div>
-                            <span class="block text-xs text-gray-500">Talked</span>
-                            <span class="text-sm font-semibold text-[#111827]">${Number(log.minutesTalked) || 0} min</span>
+                            <span class="block text-[11px] sm:text-xs text-gray-500">Talked</span>
+                            <span class="text-sm font-semibold text-[#111827] tabular-nums">${Number(log.minutesTalked) || 0} min</span>
                         </div>
                         <div>
-                            <span class="block text-xs text-gray-500">Listened</span>
-                            <span class="text-sm font-semibold text-[#111827]">${Number(log.minutesListened) || 0} min</span>
+                            <span class="block text-[11px] sm:text-xs text-gray-500">Listened</span>
+                            <span class="text-sm font-semibold text-[#111827] tabular-nums">${Number(log.minutesListened) || 0} min</span>
                         </div>
                         <div>
-                            <span class="block text-xs text-gray-500">Extra</span>
-                            <span class="text-sm font-semibold text-[#111827]">${totalExtraMins} min</span>
+                            <span class="block text-[11px] sm:text-xs text-gray-500">Extra</span>
+                            <span class="text-sm font-semibold text-[#111827] tabular-nums">${totalExtraMins} min</span>
                         </div>
                     </div>
 
@@ -1291,7 +1867,7 @@
                         </div>
                         <div class="flex justify-end gap-2">
                             <button type="button" data-action="toggle-extra" data-id="${escapeHTML(log.id)}"
-                                class="px-3 py-1 text-xs font-medium text-gray-600 hover:text-[#111827]">Cancel</button>
+                                class="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-[#111827]">Cancel</button>
                             <button type="submit"
                                 class="px-3 py-1.5 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-md transition-colors">Save Extra</button>
                         </div>
@@ -1303,15 +1879,17 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-semibold text-[#111827]">Reply or Add Question</span>
                             <select name="role" class="bg-white border border-[#E5E7EB] rounded-md px-2 py-1 text-xs text-[#111827]">
-                                <option value="teacher">Reply as ${escapeHTML(getTeacherDisplayName())}</option>
-                                <option value="student">Follow-up as ${escapeHTML(log.studentName)}</option>
+                                ${isTeacherUnlocked
+                                    ? `<option value="teacher">Reply as ${escapeHTML(getTeacherDisplayName())}</option>
+                                       <option value="student">Follow-up as ${escapeHTML(log.studentName)}</option>`
+                                    : `<option value="student">Follow-up as ${escapeHTML(log.studentName)}</option>`}
                             </select>
                         </div>
                         <textarea name="replyText" rows="2" required placeholder="Write your reply, feedback, or follow-up question..."
                             class="w-full bg-white border border-[#E5E7EB] rounded-md px-3 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 resize-y"></textarea>
                         <div class="flex justify-end gap-2">
                             <button type="button" data-action="toggle-log-reply" data-id="${escapeHTML(log.id)}"
-                                class="px-3 py-1 text-xs font-medium text-gray-600 hover:text-[#111827]">Cancel</button>
+                                class="px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-[#111827]">Cancel</button>
                             <button type="submit"
                                 class="px-3 py-1.5 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-md transition-colors">Send Reply</button>
                         </div>
@@ -1322,12 +1900,12 @@
 
         function renderDoubtCardHTML(item) {
             return `
-                <article class="bg-white border border-[#E5E7EB] rounded-lg p-4 sm:p-5">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
+                <article class="bg-white border border-[#E5E7EB] rounded-xl p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                 <button type="button" data-action="open-student" data-student="${escapeHTML(item.studentName)}"
-                                    class="text-base font-semibold text-[#111827] hover:text-accent-600 transition-colors text-left">
+                                    class="text-base font-semibold text-[#111827] hover:text-accent-600 transition-colors text-left break-words">
                                     ${escapeHTML(item.studentName)}
                                 </button>
                                 <span class="px-2 py-0.5 text-xs font-medium bg-[#FAFAFA] text-gray-700 border border-[#E5E7EB] rounded-md">
@@ -1340,22 +1918,24 @@
                             <p class="text-xs text-gray-500 mt-1">${escapeHTML(item.dateLabel)}</p>
                         </div>
 
-                        <div class="flex items-center gap-2">
-                            <button type="button" data-action="toggle-doubt-status" data-source="${item.source}" data-id="${escapeHTML(item.id)}" data-answered="${item.answered ? '1' : '0'}"
-                                class="text-xs text-gray-600 hover:text-[#111827] px-2.5 py-1 rounded-md border border-[#E5E7EB] hover:bg-[#FAFAFA] transition-colors">
-                                ${item.answered ? 'Reopen' : 'Mark Answered'}
-                            </button>
-                            ${item.source === 'doubt' ? `
-                                <button type="button" data-action="delete-doubt" data-id="${escapeHTML(item.id)}"
-                                    class="text-xs text-gray-400 hover:text-red-600 px-2 py-1 rounded-md hover:bg-red-50 transition-colors">
-                                    Delete
+                        ${isTeacherUnlocked ? `
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" data-action="toggle-doubt-status" data-source="${item.source}" data-id="${escapeHTML(item.id)}" data-answered="${item.answered ? '1' : '0'}"
+                                    class="text-xs text-gray-600 hover:text-[#111827] px-2.5 py-1.5 rounded-md border border-[#E5E7EB] hover:bg-[#FAFAFA] transition-colors">
+                                    ${item.answered ? 'Reopen' : 'Mark Answered'}
                                 </button>
-                            ` : ''}
-                        </div>
+                                ${item.source === 'doubt' ? `
+                                    <button type="button" data-action="delete-doubt" data-id="${escapeHTML(item.id)}"
+                                        class="text-xs text-red-500 hover:text-red-700 px-2 py-1.5 rounded-md hover:bg-red-50 transition-colors">
+                                        Delete
+                                    </button>
+                                ` : ''}
+                            </div>
+                        ` : ''}
                     </div>
 
                     <div class="mt-3 bg-[#FAFAFA] border border-[#E5E7EB] rounded-md p-3">
-                        <p class="text-sm text-[#111827] leading-relaxed whitespace-pre-line">${escapeHTML(item.question)}</p>
+                        <p class="text-sm text-[#111827] leading-relaxed whitespace-pre-line break-words">${escapeHTML(item.question)}</p>
                     </div>
 
                     ${renderRepliesHTML(item.replies)}
@@ -1364,8 +1944,10 @@
                         class="mt-3 pt-3 border-t border-[#E5E7EB] space-y-2">
                         <div class="flex flex-col sm:flex-row gap-2">
                             <select name="role" class="sm:w-44 bg-white border border-[#E5E7EB] rounded-lg px-2.5 py-2 text-xs text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600">
-                                <option value="teacher">Reply as ${escapeHTML(getTeacherDisplayName())}</option>
-                                <option value="student">Follow-up as ${escapeHTML(item.studentName)}</option>
+                                ${isTeacherUnlocked
+                                    ? `<option value="teacher">Reply as ${escapeHTML(getTeacherDisplayName())}</option>
+                                       <option value="student">Follow-up as ${escapeHTML(item.studentName)}</option>`
+                                    : `<option value="student">Follow-up as ${escapeHTML(item.studentName)}</option>`}
                             </select>
                             <input type="text" name="replyText" required placeholder="Type your reply here..."
                                 class="flex-1 bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm text-[#111827] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent-600">
@@ -1379,10 +1961,32 @@
             `;
         }
 
+        function shiftDateStr(dateStr, deltaDays) {
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return '';
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            d.setDate(d.getDate() + deltaDays);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function computeStudentStreak(dateSet, todayStr) {
+            if (!dateSet || dateSet.size === 0) return 0;
+            const yesterdayStr = shiftDateStr(todayStr, -1);
+            let cursor = dateSet.has(todayStr) ? todayStr : (dateSet.has(yesterdayStr) ? yesterdayStr : '');
+            if (!cursor) return 0;
+            let streak = 0;
+            while (cursor && dateSet.has(cursor)) {
+                streak += 1;
+                cursor = shiftDateStr(cursor, -1);
+            }
+            return streak;
+        }
+
         function buildStudentSummaries() {
+            const todayStr = getTodayDateString();
             const map = new Map();
             const ensureEntry = (rawName) => {
-                const name = (rawName || 'Unknown').trim();
+                const name = normalizeStudentName(rawName) || 'Unknown';
                 const key = name.toLowerCase();
                 if (!map.has(key)) {
                     map.set(key, {
@@ -1399,7 +2003,10 @@
                         extra: 0,
                         doubts: 0,
                         openDoubts: 0,
-                        lastActive: ''
+                        lastActive: '',
+                        loggedToday: false,
+                        streak: 0,
+                        _dates: new Set()
                     });
                 }
                 return map.get(key);
@@ -1407,9 +2014,9 @@
 
             allStudents.forEach(s => {
                 const entry = ensureEntry(s.name);
-                entry.name = (s.name || entry.name).trim();
+                entry.name = normalizeStudentName(s.name) || entry.name;
                 entry.studentDocId = s.id;
-                entry.batch = (s.batch || '').trim();
+                entry.batch = normalizeStudentName(s.batch);
                 entry.goal = (s.goal || '').trim();
                 entry.isRegistered = true;
             });
@@ -1427,8 +2034,10 @@
                     const answered = Boolean(log.doubtResolved || replies.some(r => r.role === 'teacher'));
                     if (!answered) entry.openDoubts += 1;
                 }
-                if ((log.date || '') > entry.lastActive) {
-                    entry.lastActive = log.date;
+                if (log.date) {
+                    entry._dates.add(log.date);
+                    if (log.date === todayStr) entry.loggedToday = true;
+                    if (log.date > entry.lastActive) entry.lastActive = log.date;
                 }
             });
 
@@ -1440,12 +2049,189 @@
                 if (!answered) entry.openDoubts += 1;
             });
 
-            return Array.from(map.values());
+            return Array.from(map.values()).map(entry => {
+                entry.streak = computeStudentStreak(entry._dates, todayStr);
+                delete entry._dates;
+                return entry;
+            });
         }
+
+        window.setStudentStatusFilter = function(status) {
+            studentCheckinFilter = status;
+            document.querySelectorAll('#students-checkin-pills button[data-checkin-filter]').forEach(btn => {
+                const active = btn.dataset.checkinFilter === status;
+                btn.className = active
+                    ? "px-2.5 py-1 text-xs font-medium rounded-full bg-accent-600 text-white transition-colors"
+                    : "px-2.5 py-1 text-xs font-medium rounded-full bg-[#FAFAFA] border border-[#E5E7EB] text-gray-700 hover:bg-gray-100 transition-colors";
+            });
+            renderStudents();
+        };
+
+        async function copyTextWithToast(text, successMsg) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast(successMsg);
+            } catch {
+                showToast("Unable to copy automatically.");
+            }
+        }
+
+        window.copyStudentReport = function(studentKey) {
+            const students = buildStudentSummaries();
+            const s = students.find(item => item.key === studentKey);
+            if (!s) return;
+            const studentLogs = allLogs.filter(l => normalizeStudentName(l.studentName).toLowerCase() === studentKey);
+            const recentWords = [];
+            studentLogs.forEach(l => {
+                (l.newWords || '').split(',').map(w => w.trim()).filter(Boolean).forEach(w => {
+                    if (recentWords.length < 10 && !recentWords.includes(w)) recentWords.push(w);
+                });
+            });
+            const lines = [
+                `*Daily English Practice — ${s.name}*${s.batch ? ` (${s.batch})` : ''}`,
+                `Streak: ${s.streak} day${s.streak === 1 ? '' : 's'} | Logged Today: ${s.loggedToday ? 'Yes' : 'Not yet'}`,
+                `Logs: ${s.logs} | Pages Read: ${s.pages}`,
+                `Speaking: ${s.speaking} min | Listening: ${s.listening} min | Extra: ${s.extra} min`,
+                recentWords.length > 0 ? `Recent Words: ${recentWords.join(', ')}` : ''
+            ].filter(Boolean);
+            copyTextWithToast(lines.join('\n'), `WhatsApp report copied for ${s.name}.`);
+        };
+
+        window.renderStudentVocab = function() {
+            const listEl = document.getElementById('student-detail-vocab');
+            const emptyEl = document.getElementById('student-detail-vocab-empty');
+            const countEl = document.getElementById('student-detail-vocab-count');
+            if (!listEl || !emptyEl || !selectedStudentKey) return;
+
+            const query = (document.getElementById('vocab-search-input')?.value || '').trim().toLowerCase();
+            const wordMap = new Map();
+
+            allVocab
+                .filter(v => normalizeStudentName(v.studentName).toLowerCase() === selectedStudentKey)
+                .forEach(v => {
+                    const key = (v.word || '').trim().toLowerCase();
+                    if (!key) return;
+                    wordMap.set(key, {
+                        id: v.id,
+                        word: v.word.trim(),
+                        meaning: (v.meaning || '').trim(),
+                        example: (v.example || '').trim(),
+                        source: 'saved',
+                        date: v.createdAt ? formatTimestamp(v.createdAt) : ''
+                    });
+                });
+
+            allLogs
+                .filter(l => normalizeStudentName(l.studentName).toLowerCase() === selectedStudentKey)
+                .forEach(l => {
+                    (l.newWords || '').split(',').map(w => w.trim()).filter(Boolean).forEach(word => {
+                        const key = word.toLowerCase();
+                        if (!wordMap.has(key)) {
+                            wordMap.set(key, {
+                                id: null,
+                                word,
+                                meaning: l.topic ? `From: ${l.topic}` : '',
+                                example: '',
+                                source: 'log',
+                                date: formatDisplayDate(l.date)
+                            });
+                        }
+                    });
+                });
+
+            let items = Array.from(wordMap.values()).sort((a, b) => a.word.localeCompare(b.word));
+            if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'word' : 'words'}`;
+
+            if (query) {
+                items = items.filter(item =>
+                    item.word.toLowerCase().includes(query) ||
+                    item.meaning.toLowerCase().includes(query) ||
+                    item.example.toLowerCase().includes(query)
+                );
+            }
+
+            if (items.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = items.map(item => `
+                <div class="bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg p-3 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-sm font-semibold text-[#111827] break-words">${escapeHTML(item.word)}</span>
+                            ${item.date ? `<span class="text-[11px] text-gray-400">${escapeHTML(item.date)}</span>` : ''}
+                        </div>
+                        ${item.meaning ? `<p class="text-xs text-gray-600 mt-0.5 break-words">${escapeHTML(item.meaning)}</p>` : ''}
+                        ${item.example ? `<p class="text-xs text-gray-500 italic mt-0.5 break-words">"${escapeHTML(item.example)}"</p>` : ''}
+                    </div>
+                    ${item.id && isTeacherUnlocked ? `
+                        <button type="button" onclick="openDeleteModal('vocab', '${escapeHTML(item.id)}')"
+                            class="text-[11px] text-red-500 hover:text-red-700 px-1.5 py-0.5 rounded hover:bg-red-50 shrink-0">
+                            Delete
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        };
+
+        window.handleAddVocabSubmit = async function(event) {
+            event.preventDefault();
+            if (!db || !selectedStudentKey) return;
+            const students = buildStudentSummaries();
+            const selected = students.find(s => s.key === selectedStudentKey);
+            if (!selected) return;
+
+            const word = document.getElementById('vocab-word-input').value.trim();
+            const meaning = document.getElementById('vocab-meaning-input').value.trim();
+            const example = document.getElementById('vocab-example-input').value.trim();
+            if (!word) return;
+
+            const btn = document.getElementById('vocab-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            try {
+                const record = {
+                    studentName: selected.name,
+                    studentKey: selected.key,
+                    word,
+                    meaning,
+                    example,
+                    createdAt: Date.now(),
+                    authorUid: auth?.currentUser?.uid || currentUser?.uid || 'anonymous'
+                };
+                const docRef = await withTimeout(addDoc(getPublicCollection('student_vocab'), record), 15000, 'Saving word');
+                upsertLocalItem(allVocab, { id: docRef.id, ...record }, sortVocabList);
+                document.getElementById('vocab-word-input').value = '';
+                document.getElementById('vocab-meaning-input').value = '';
+                document.getElementById('vocab-example-input').value = '';
+                renderStudentVocab();
+                showToast(`Added "${word}" to vocabulary bank.`);
+            } catch (err) {
+                console.error("Error adding vocab word:", err);
+                showToast(`Could not save word (${err?.code || 'error'}).`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '+ Add Word';
+            }
+        };
 
         // Render Students Roster & Selected Student Daily Logs
         window.renderStudents = function() {
-            const students = buildStudentSummaries().sort((a, b) => a.name.localeCompare(b.name));
+            const allSorted = buildStudentSummaries().sort((a, b) => a.name.localeCompare(b.name));
+            const searchQuery = (document.getElementById('students-search')?.value || '').trim().toLowerCase();
+            const batchFilter = document.getElementById('students-filter-batch')?.value || 'all';
+
+            const students = allSorted.filter(s => {
+                if (studentCheckinFilter === 'logged' && !s.loggedToday) return false;
+                if (studentCheckinFilter === 'pending' && s.loggedToday) return false;
+                if (batchFilter !== 'all' && (s.batch || '').toLowerCase() !== batchFilter.toLowerCase()) return false;
+                if (searchQuery && !s.name.toLowerCase().includes(searchQuery) && !s.goal.toLowerCase().includes(searchQuery)) return false;
+                return true;
+            });
+
             const countEl = document.getElementById('students-count');
             const gridEl = document.getElementById('students-grid');
             const emptyEl = document.getElementById('students-empty');
@@ -1460,54 +2246,69 @@
                 gridEl.innerHTML = students.map(s => {
                     const isSelected = selectedStudentKey === s.key;
                     return `
-                        <article class="bg-white border ${isSelected ? 'border-accent-600 ring-2 ring-accent-100' : 'border-[#E5E7EB]'} rounded-lg p-4 flex flex-col justify-between gap-4">
+                        <article class="bg-white border ${isSelected ? 'border-accent-600 ring-2 ring-accent-100' : 'border-[#E5E7EB]'} rounded-xl p-4 flex flex-col justify-between gap-3.5">
                             <div>
                                 <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <h4 class="text-base font-semibold text-[#111827]">${escapeHTML(s.name)}</h4>
-                                        ${s.batch
-                                            ? `<span class="inline-block mt-1 px-2 py-0.5 text-[11px] font-medium bg-accent-50 text-accent-700 border border-accent-100 rounded-full">${escapeHTML(s.batch)}</span>`
-                                            : (!s.isRegistered ? `<span class="inline-block mt-1 px-2 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-600 rounded-full">From Logs</span>` : '')}
+                                    <div class="min-w-0">
+                                        <h4 class="text-base font-semibold text-[#111827] break-words">${escapeHTML(s.name)}</h4>
+                                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                            ${s.batch
+                                                ? `<span class="px-2 py-0.5 text-[11px] font-medium bg-accent-50 text-accent-700 border border-accent-100 rounded-full">${escapeHTML(s.batch)}</span>`
+                                                : (!s.isRegistered ? `<span class="px-2 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-600 rounded-full">From Logs</span>` : '')}
+                                            <span class="px-2 py-0.5 text-[11px] font-medium rounded-full ${s.loggedToday ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600'}">
+                                                ${s.loggedToday ? '✓ Logged Today' : 'Pending Today'}
+                                            </span>
+                                            ${s.streak > 0 ? `<span class="px-2 py-0.5 text-[11px] font-medium bg-orange-50 text-orange-700 border border-orange-200 rounded-full">🔥 ${s.streak}d</span>` : ''}
+                                        </div>
                                     </div>
-                                    ${s.studentDocId ? `
+                                    ${s.studentDocId ? (isTeacherUnlocked ? `
                                         <button type="button" data-action="delete-student" data-id="${escapeHTML(s.studentDocId)}"
-                                            class="text-xs text-gray-400 hover:text-red-600 px-1.5 py-0.5 rounded hover:bg-red-50 transition-colors">
+                                            class="text-xs text-red-500 hover:text-red-700 px-1.5 py-0.5 rounded hover:bg-red-50 transition-colors shrink-0">
                                             Remove
                                         </button>
-                                    ` : `
+                                    ` : '') : `
                                         <button type="button" data-action="register-student" data-student="${escapeHTML(s.name)}"
-                                            class="text-xs text-accent-600 hover:text-accent-700 font-medium px-2 py-0.5 rounded bg-accent-50 hover:bg-accent-100 transition-colors">
+                                            class="text-xs text-accent-600 hover:text-accent-700 font-medium px-2 py-0.5 rounded bg-accent-50 hover:bg-accent-100 transition-colors shrink-0">
                                             Save
                                         </button>
                                     `}
                                 </div>
 
-                                ${s.goal ? `<p class="text-xs text-gray-600 mt-2 line-clamp-2">${escapeHTML(s.goal)}</p>` : ''}
+                                ${s.goal ? `<p class="text-xs text-gray-600 mt-2 line-clamp-2 break-words">${escapeHTML(s.goal)}</p>` : ''}
 
-                                <div class="mt-3 pt-3 border-t border-[#E5E7EB] grid grid-cols-3 gap-2 text-xs">
+                                <div class="mt-3 pt-3 border-t border-[#E5E7EB] grid grid-cols-4 gap-1.5 text-xs">
                                     <div>
-                                        <span class="text-gray-500 block">Logs</span>
-                                        <span class="font-semibold text-[#111827]">${s.logs}</span>
+                                        <span class="text-gray-500 block text-[11px]">Logs</span>
+                                        <span class="font-semibold text-[#111827] tabular-nums">${s.logs}</span>
                                     </div>
                                     <div>
-                                        <span class="text-gray-500 block">Pages</span>
-                                        <span class="font-semibold text-[#111827]">${s.pages}</span>
+                                        <span class="text-gray-500 block text-[11px]">Pages</span>
+                                        <span class="font-semibold text-[#111827] tabular-nums">${s.pages}</span>
                                     </div>
                                     <div>
-                                        <span class="text-gray-500 block">Open Doubts</span>
-                                        <span class="font-semibold ${s.openDoubts > 0 ? 'text-amber-700' : 'text-[#111827]'}">${s.openDoubts}</span>
+                                        <span class="text-gray-500 block text-[11px]">Talk</span>
+                                        <span class="font-semibold text-[#111827] tabular-nums">${s.speaking}m</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500 block text-[11px]">Doubts</span>
+                                        <span class="font-semibold tabular-nums ${s.openDoubts > 0 ? 'text-amber-700' : 'text-[#111827]'}">${s.openDoubts}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-2 pt-1">
+                            <div class="flex items-center gap-1.5 pt-1">
                                 <button type="button" data-action="select-student" data-student="${escapeHTML(s.name)}"
-                                    class="flex-1 px-3 py-2 text-xs font-medium rounded-lg transition-colors ${isSelected ? 'bg-accent-600 text-white' : 'bg-[#FAFAFA] hover:bg-accent-50 text-[#111827] hover:text-accent-700 border border-[#E5E7EB]'}">
-                                    ${isSelected ? 'Viewing Daily Logs' : `View Daily Logs (${s.logs})`}
+                                    class="flex-1 px-2.5 py-2 text-xs font-medium rounded-lg transition-colors ${isSelected ? 'bg-accent-600 text-white' : 'bg-[#FAFAFA] hover:bg-accent-50 text-[#111827] hover:text-accent-700 border border-[#E5E7EB]'}">
+                                    ${isSelected ? 'Viewing' : `Profile (${s.logs})`}
                                 </button>
                                 <button type="button" data-action="quick-log-student" data-student="${escapeHTML(s.name)}"
-                                    class="px-3 py-2 text-xs font-medium bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] rounded-lg transition-colors">
+                                    class="px-2.5 py-2 text-xs font-medium bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] rounded-lg transition-colors">
                                     + Log
+                                </button>
+                                <button type="button" data-action="copy-student-report" data-student-key="${escapeHTML(s.key)}"
+                                    class="px-2.5 py-2 text-xs font-medium bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 rounded-lg transition-colors"
+                                    title="Copy WhatsApp Progress Report">
+                                    Share
                                 </button>
                             </div>
                         </article>
@@ -1517,7 +2318,7 @@
 
             // Render Selected Student Detail Panel
             const panel = document.getElementById('student-detail-panel');
-            const selected = selectedStudentKey ? students.find(s => s.key === selectedStudentKey) : null;
+            const selected = selectedStudentKey ? allSorted.find(s => s.key === selectedStudentKey) : null;
 
             if (!selected) {
                 panel.classList.add('hidden');
@@ -1533,6 +2334,22 @@
                 batchEl.classList.remove('hidden');
             } else {
                 batchEl.classList.add('hidden');
+            }
+
+            const streakEl = document.getElementById('student-detail-streak');
+            if (streakEl) {
+                if (selected.streak > 0) {
+                    streakEl.textContent = `🔥 ${selected.streak} day streak`;
+                    streakEl.classList.remove('hidden');
+                } else {
+                    streakEl.classList.add('hidden');
+                }
+            }
+
+            const todayEl = document.getElementById('student-detail-today');
+            if (todayEl) {
+                todayEl.textContent = selected.loggedToday ? '✓ Logged Today' : 'Pending Today';
+                todayEl.className = `px-2.5 py-0.5 text-xs font-medium rounded-full ${selected.loggedToday ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600'}`;
             }
 
             const goalEl = document.getElementById('student-detail-goal');
@@ -1551,6 +2368,9 @@
                 syncFormStudentSelects(selected.name);
                 switchTab('doubts');
             };
+            document.getElementById('student-detail-copy-btn').onclick = () => {
+                window.copyStudentReport(selected.key);
+            };
 
             document.getElementById('student-detail-stat-logs').textContent = selected.logs.toLocaleString();
             document.getElementById('student-detail-stat-pages').textContent = selected.pages.toLocaleString();
@@ -1558,6 +2378,8 @@
             document.getElementById('student-detail-stat-listening').textContent = `${selected.listening.toLocaleString()}m`;
             document.getElementById('student-detail-stat-extra').textContent = `${selected.extra.toLocaleString()}m`;
             document.getElementById('student-detail-stat-doubts').textContent = selected.doubts.toLocaleString();
+
+            renderStudentVocab();
 
             const studentLogs = allLogs.filter(l => (l.studentName || '').trim().toLowerCase() === selected.key);
             const detailLogsEl = document.getElementById('student-detail-logs');
@@ -1670,13 +2492,16 @@
             combined.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
             const openCount = combined.filter(item => !item.answered).length;
-            const badge = document.getElementById('doubts-badge');
-            if (openCount > 0) {
-                badge.textContent = String(openCount);
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
+            ['doubts-badge', 'mob-doubts-badge'].forEach(badgeId => {
+                const badge = document.getElementById(badgeId);
+                if (!badge) return;
+                if (openCount > 0) {
+                    badge.textContent = String(openCount);
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            });
 
             const filtered = combined.filter(item => {
                 if (studentFilter !== 'all' && normalizeStudentName(item.studentName).toLowerCase() !== studentFilter.toLowerCase()) return false;
@@ -1900,8 +2725,10 @@
                 } else if (action === 'toggle-log-reply') {
                     const form = card.querySelector('form[data-action="submit-log-reply"]');
                     if (form) form.classList.toggle('hidden');
+                } else if (action === 'edit-log') {
+                    openEditLogModal(id);
                 } else if (action === 'delete-log') {
-                    openDeleteModal('log', id);
+                    requireTeacherMode(() => openDeleteModal('log', id));
                 }
             });
 
@@ -2017,8 +2844,12 @@
                 if (!id) return;
 
                 if (action === 'delete-doubt') {
-                    openDeleteModal('doubt', id);
+                    requireTeacherMode(() => openDeleteModal('doubt', id));
                 } else if (action === 'toggle-doubt-status') {
+                    if (!isTeacherUnlocked) {
+                        requireTeacherMode(() => btn.click());
+                        return;
+                    }
                     const currentlyAnswered = btn.dataset.answered === '1';
                     try {
                         if (source === 'doubt') {
@@ -2132,9 +2963,76 @@
                     btn.disabled = false;
                 }
             } else if (action === 'delete-student' && btn.dataset.id) {
-                openDeleteModal('student', btn.dataset.id);
+                requireTeacherMode(() => openDeleteModal('student', btn.dataset.id));
+            } else if (action === 'copy-student-report' && btn.dataset.studentKey) {
+                window.copyStudentReport(btn.dataset.studentKey);
             }
         });
+
+        // Edit Log Modal Handlers
+        window.openEditLogModal = function(logId) {
+            const log = allLogs.find(l => l.id === logId);
+            if (!log) return;
+            document.getElementById('edit-log-id').value = log.id;
+            document.getElementById('edit-log-student-label').textContent = `${log.studentName} • ${formatDisplayDate(log.date)}`;
+            document.getElementById('edit-log-date').value = log.date || getTodayDateString();
+            document.getElementById('edit-log-topic').value = log.topic || '';
+            document.getElementById('edit-log-pages').value = Number(log.pagesRead) || 0;
+            document.getElementById('edit-log-speaking').value = Number(log.minutesTalked) || 0;
+            document.getElementById('edit-log-listening').value = Number(log.minutesListened) || 0;
+            document.getElementById('edit-log-extra-min').value = Number(log.extraMinutes) || 0;
+            document.getElementById('edit-log-words').value = log.newWords || '';
+            document.getElementById('edit-log-extra').value = log.extraPractice || '';
+            document.getElementById('edit-log-note').value = log.note || '';
+            document.getElementById('edit-log-doubt').value = log.doubt || '';
+            document.getElementById('edit-log-modal').classList.remove('hidden');
+        };
+
+        window.closeEditLogModal = function() {
+            document.getElementById('edit-log-modal')?.classList.add('hidden');
+        };
+
+        window.handleEditLogSubmit = async function(event) {
+            event.preventDefault();
+            if (!db) return;
+            const id = document.getElementById('edit-log-id').value;
+            if (!id) return;
+
+            const btn = document.getElementById('edit-log-save-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            const updates = {
+                date: document.getElementById('edit-log-date').value || getTodayDateString(),
+                topic: document.getElementById('edit-log-topic').value.trim(),
+                pagesRead: Math.max(0, parseInt(document.getElementById('edit-log-pages').value, 10) || 0),
+                minutesTalked: Math.max(0, parseInt(document.getElementById('edit-log-speaking').value, 10) || 0),
+                minutesListened: Math.max(0, parseInt(document.getElementById('edit-log-listening').value, 10) || 0),
+                extraMinutes: Math.max(0, parseInt(document.getElementById('edit-log-extra-min').value, 10) || 0),
+                newWords: document.getElementById('edit-log-words').value.trim(),
+                extraPractice: document.getElementById('edit-log-extra').value.trim(),
+                note: document.getElementById('edit-log-note').value.trim(),
+                doubt: document.getElementById('edit-log-doubt').value.trim()
+            };
+
+            try {
+                await withTimeout(updateDoc(getPublicDoc('daily_updates', id), updates), 15000, 'Updating log');
+                const existing = allLogs.find(l => l.id === id);
+                if (existing) {
+                    Object.assign(existing, updates);
+                    sortLogsList();
+                }
+                renderAll();
+                closeEditLogModal();
+                showToast("Log updated.");
+            } catch (err) {
+                console.error("Error updating log:", err);
+                showToast(`Could not update log (${err?.code || 'error'}).`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save Changes';
+            }
+        };
 
         document.getElementById('summary-tbody').addEventListener('click', (event) => {
             const btn = event.target.closest('button[data-action="open-student"]');
@@ -2149,7 +3047,8 @@
             const titles = {
                 doubt: 'Delete Question / Doubt',
                 student: 'Remove Student from Roster',
-                log: 'Delete Practice Log'
+                log: 'Delete Practice Log',
+                vocab: 'Delete Vocabulary Word'
             };
             document.getElementById('delete-modal-title').textContent = titles[kind] || 'Delete Entry';
             document.getElementById('delete-modal').classList.remove('hidden');
@@ -2170,7 +3069,8 @@
                 const colMap = {
                     doubt: 'student_doubts',
                     student: 'students',
-                    log: 'daily_updates'
+                    log: 'daily_updates',
+                    vocab: 'student_vocab'
                 };
                 const colName = colMap[pendingDelete.kind] || 'daily_updates';
                 const deletedId = pendingDelete.id;
@@ -2180,11 +3080,17 @@
                     allDoubts = allDoubts.filter(item => item.id !== deletedId);
                 } else if (deletedKind === 'student') {
                     allStudents = allStudents.filter(item => item.id !== deletedId);
+                } else if (deletedKind === 'vocab') {
+                    allVocab = allVocab.filter(item => item.id !== deletedId);
                 } else {
                     allLogs = allLogs.filter(item => item.id !== deletedId);
                 }
                 renderAll();
-                showToast(deletedKind === 'student' ? "Student removed from roster." : "Entry deleted.");
+                const toastMap = {
+                    student: 'Student removed from roster.',
+                    vocab: 'Word deleted.'
+                };
+                showToast(toastMap[deletedKind] || "Entry deleted.");
                 closeDeleteModal();
             } catch (err) {
                 console.error("Error deleting document:", err);
@@ -2206,14 +3112,23 @@
             renderSummaryTable();
         };
 
+        function getSummaryFilteredRows() {
+            const batchFilter = document.getElementById('summary-filter-batch')?.value || 'all';
+            return buildStudentSummaries().filter(row => {
+                if (batchFilter !== 'all' && (row.batch || '').toLowerCase() !== batchFilter.toLowerCase()) return false;
+                return true;
+            });
+        }
+
         function renderSummaryTable() {
             const tbody = document.getElementById('summary-tbody');
             const emptyState = document.getElementById('summary-empty');
 
-            const rows = buildStudentSummaries();
+            const rows = getSummaryFilteredRows();
 
-            ['name', 'logs', 'pages', 'speaking', 'listening', 'extra', 'doubts', 'lastActive'].forEach(col => {
+            ['name', 'streak', 'loggedToday', 'logs', 'pages', 'speaking', 'listening', 'extra', 'doubts', 'lastActive'].forEach(col => {
                 const iconEl = document.getElementById(`sort-icon-${col}`);
+                if (!iconEl) return;
                 if (col === currentSort.key) {
                     iconEl.textContent = currentSort.direction === 'asc' ? '↑' : '↓';
                     iconEl.classList.remove('text-gray-400');
@@ -2236,6 +3151,9 @@
                 if (currentSort.key === 'name' || currentSort.key === 'lastActive') {
                     return a[currentSort.key].localeCompare(b[currentSort.key]) * dir;
                 }
+                if (currentSort.key === 'loggedToday') {
+                    return ((a.loggedToday ? 1 : 0) - (b.loggedToday ? 1 : 0)) * dir;
+                }
                 return (a[currentSort.key] - b[currentSort.key]) * dir;
             });
 
@@ -2246,21 +3164,180 @@
                             class="text-left hover:text-accent-600 transition-colors">
                             ${escapeHTML(row.name)}
                         </button>
+                        ${row.batch ? `<span class="block text-[11px] font-normal text-gray-400">${escapeHTML(row.batch)}</span>` : ''}
                     </td>
-                    <td class="py-3.5 px-4 text-right text-gray-700">${row.logs}</td>
-                    <td class="py-3.5 px-4 text-right text-gray-700">${row.pages.toLocaleString()}</td>
-                    <td class="py-3.5 px-4 text-right text-gray-700">${row.speaking.toLocaleString()}</td>
-                    <td class="py-3.5 px-4 text-right text-gray-700">${row.listening.toLocaleString()}</td>
-                    <td class="py-3.5 px-4 text-right text-gray-700">${row.extra.toLocaleString()}</td>
-                    <td class="py-3.5 px-4 text-right text-gray-700">${row.doubts}</td>
+                    <td class="py-3.5 px-3 text-right tabular-nums text-gray-700">${row.streak > 0 ? `🔥 ${row.streak}d` : '0d'}</td>
+                    <td class="py-3.5 px-3 text-center">
+                        <span class="px-2 py-0.5 text-[11px] font-medium rounded-full ${row.loggedToday ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}">
+                            ${row.loggedToday ? 'Yes' : 'No'}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-3 text-right tabular-nums text-gray-700">${row.logs}</td>
+                    <td class="py-3.5 px-3 text-right tabular-nums text-gray-700">${row.pages.toLocaleString()}</td>
+                    <td class="py-3.5 px-3 text-right tabular-nums text-gray-700">${row.speaking.toLocaleString()}</td>
+                    <td class="py-3.5 px-3 text-right tabular-nums text-gray-700">${row.listening.toLocaleString()}</td>
+                    <td class="py-3.5 px-3 text-right tabular-nums text-gray-700">${row.extra.toLocaleString()}</td>
+                    <td class="py-3.5 px-3 text-right tabular-nums text-gray-700">${row.doubts}</td>
                     <td class="py-3.5 px-4 text-right text-gray-500">${row.lastActive ? formatDisplayDate(row.lastActive) : '—'}</td>
                 </tr>
             `).join('');
         }
 
-        // Export All Logs to CSV
+        window.copyClassSummary = function() {
+            const rows = getSummaryFilteredRows().sort((a, b) => a.name.localeCompare(b.name));
+            if (rows.length === 0) {
+                showToast("No students to include in report.");
+                return;
+            }
+            const todayStr = getTodayDateString();
+            const logged = rows.filter(r => r.loggedToday);
+            const pending = rows.filter(r => !r.loggedToday);
+            const lines = [
+                `*Daily English Practice Check-In (${formatDisplayDate(todayStr)})*`,
+                `Logged Today (${logged.length}): ${logged.length ? logged.map(r => `${r.name}${r.streak > 1 ? ` (${r.streak}d)` : ''}`).join(', ') : 'None yet'}`,
+                `Pending (${pending.length}): ${pending.length ? pending.map(r => r.name).join(', ') : 'All done!'}`
+            ];
+            copyTextWithToast(lines.join('\n'), "Today's class report copied.");
+        };
+
+        // Speaking Practice Studio (Voice Self-Check & Speech-to-Text)
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordingTimer = null;
+        let recordingSeconds = 0;
+        let recordedAudioUrl = null;
+        let speechRecognizer = null;
+        let isDictating = false;
+
+        function formatMMSS(totalSec) {
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        window.toggleVoiceRecording = async function() {
+            const btnLabel = document.getElementById('rec-btn-label');
+            const recDot = document.getElementById('rec-dot');
+            const timerEl = document.getElementById('rec-timer');
+            const previewEl = document.getElementById('rec-audio-preview');
+            const useMinsBtn = document.getElementById('use-rec-mins-btn');
+
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                clearInterval(recordingTimer);
+                btnLabel.textContent = 'Record Speaking';
+                recDot.classList.remove('animate-pulse');
+                return;
+            }
+
+            if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+                showToast("Voice recording is not supported in this browser.");
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordedChunks = [];
+                recordingSeconds = 0;
+                timerEl.textContent = '00:00';
+                previewEl.classList.add('hidden');
+                useMinsBtn.classList.add('hidden');
+
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = (ev) => {
+                    if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+                };
+                mediaRecorder.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+                    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                    recordedAudioUrl = URL.createObjectURL(blob);
+                    previewEl.src = recordedAudioUrl;
+                    previewEl.classList.remove('hidden');
+                    if (recordingSeconds >= 10) {
+                        useMinsBtn.classList.remove('hidden');
+                    }
+                    showToast("Recording ready — listen below to check your speaking.");
+                };
+
+                mediaRecorder.start();
+                btnLabel.textContent = 'Stop Recording';
+                recDot.classList.add('animate-pulse');
+                recordingTimer = setInterval(() => {
+                    recordingSeconds += 1;
+                    timerEl.textContent = formatMMSS(recordingSeconds);
+                }, 1000);
+            } catch (err) {
+                console.warn("Microphone error:", err);
+                showToast("Microphone permission denied or unavailable.");
+            }
+        };
+
+        window.useRecordedMinutes = function() {
+            const addedMins = Math.max(1, Math.round(recordingSeconds / 60));
+            const input = document.getElementById('input-speaking');
+            const current = parseInt(input.value, 10) || 0;
+            input.value = current + addedMins;
+            showToast(`Added ${addedMins} min to Minutes Talked.`);
+        };
+
+        window.toggleSpeechDictation = function() {
+            const labelEl = document.getElementById('dictate-btn-label');
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                showToast("Speech-to-text is available in Chrome / Android / Safari.");
+                return;
+            }
+            if (isDictating && speechRecognizer) {
+                speechRecognizer.stop();
+                return;
+            }
+            speechRecognizer = new SpeechRec();
+            speechRecognizer.lang = 'en-US';
+            speechRecognizer.interimResults = false;
+            speechRecognizer.continuous = true;
+
+            speechRecognizer.onstart = () => {
+                isDictating = true;
+                labelEl.textContent = 'Stop Dictation';
+                showToast("Speak in English — transcribing into your note...");
+            };
+            speechRecognizer.onresult = (event) => {
+                const noteEl = document.getElementById('input-note');
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        transcript += event.results[i][0].transcript + ' ';
+                    }
+                }
+                const clean = transcript.trim();
+                if (clean && noteEl) {
+                    noteEl.value = noteEl.value ? `${noteEl.value.trim()} ${clean}` : clean;
+                }
+            };
+            speechRecognizer.onerror = (event) => {
+                console.warn("Speech recognition error:", event.error);
+                if (event.error !== 'aborted') {
+                    showToast(`Speech check stopped (${event.error}).`);
+                }
+            };
+            speechRecognizer.onend = () => {
+                isDictating = false;
+                labelEl.textContent = 'Dictate Reflection';
+            };
+            speechRecognizer.start();
+        };
+
+        // Export Filtered/All Logs to CSV
         window.exportCSV = function() {
-            if (allLogs.length === 0) {
+            const batchFilter = document.getElementById('summary-filter-batch')?.value || 'all';
+            const batchMap = getStudentBatchMap();
+            const logsToExport = allLogs.filter(log => {
+                if (batchFilter === 'all') return true;
+                const key = normalizeStudentName(log.studentName).toLowerCase();
+                return (batchMap.get(key) || '').toLowerCase() === batchFilter.toLowerCase();
+            });
+            if (logsToExport.length === 0) {
                 showToast("No logs available to export.");
                 return;
             }
@@ -2268,6 +3345,7 @@
             const headers = [
                 'Date',
                 'Student Name',
+                'Batch',
                 'Pages Read',
                 'Minutes Talked',
                 'Minutes Listened',
@@ -2288,7 +3366,7 @@
             };
 
             const csvRows = [headers.join(',')];
-            allLogs.forEach(log => {
+            logsToExport.forEach(log => {
                 const extraParts = [];
                 if (log.extraPractice) extraParts.push(log.extraPractice);
                 if (Array.isArray(log.extraEntries)) {
@@ -2299,10 +3377,12 @@
                 const repliesText = Array.isArray(log.replies)
                     ? log.replies.map(r => `${r.author}: ${r.text}`).join(' | ')
                     : '';
+                const studentBatch = batchMap.get(normalizeStudentName(log.studentName).toLowerCase()) || '';
 
                 csvRows.push([
                     escapeCSV(log.date),
                     escapeCSV(log.studentName),
+                    escapeCSV(studentBatch),
                     escapeCSV(log.pagesRead || 0),
                     escapeCSV(log.minutesTalked || 0),
                     escapeCSV(log.minutesListened || 0),
