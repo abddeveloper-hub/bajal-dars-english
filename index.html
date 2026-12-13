@@ -58,20 +58,79 @@
                 font-size: 16px !important;
             }
         }
+        /* Dark Mode Support */
+        html.dark body {
+            background-color: #0F172A !important;
+            color: #F1F5F9 !important;
+        }
+        html.dark header,
+        html.dark nav[aria-label="Mobile Navigation"],
+        html.dark .bg-white {
+            background-color: #1E293B !important;
+            border-color: #334155 !important;
+        }
+        html.dark .bg-\[\#FAFAFA\] {
+            background-color: #0F172A !important;
+            border-color: #334155 !important;
+        }
+        html.dark .text-\[\#111827\] {
+            color: #F8FAFC !important;
+        }
+        html.dark .text-gray-700,
+        html.dark .text-gray-600 {
+            color: #CBD5E1 !important;
+        }
+        html.dark .text-gray-500,
+        html.dark .text-gray-400 {
+            color: #94A3B8 !important;
+        }
+        html.dark .border-\[\#E5E7EB\] {
+            border-color: #334155 !important;
+        }
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: #0F172A !important;
+            color: #F8FAFC !important;
+            border-color: #334155 !important;
+        }
+        html.dark #daily-prompt-card {
+            background: linear-gradient(135deg, #1E1B4B 0%, #1E293B 100%) !important;
+            border-color: #312E81 !important;
+        }
+        html.dark .bg-accent-50,
+        html.dark .bg-indigo-50,
+        html.dark .bg-indigo-50\/50,
+        html.dark .bg-accent-50\/50,
+        html.dark .bg-accent-50\/70 {
+            background-color: rgba(79, 70, 229, 0.18) !important;
+            border-color: rgba(99, 102, 241, 0.35) !important;
+        }
+        html.dark .text-accent-700 {
+            color: #A5B4FC !important;
+        }
     </style>
 </head>
-<body class="bg-[#FAFAFA] text-[#111827] font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-[#F8FAFC] text-[#111827] font-sans antialiased min-h-screen flex flex-col">
 
     <!-- Header -->
-    <header class="bg-white border-b border-[#E5E7EB] sticky top-0 z-20 safe-top">
-        <div class="max-w-5xl mx-auto px-3.5 sm:px-6 py-3 sm:py-4">
+    <header class="bg-white/95 backdrop-blur border-b border-[#E5E7EB] sticky top-0 z-20 safe-top">
+        <div class="max-w-5xl mx-auto px-3.5 sm:px-6 py-3 sm:py-3.5">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <div class="flex items-center justify-between gap-2 min-w-0">
-                    <div class="min-w-0">
-                        <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-[#111827] truncate">Daily English Practice Log</h1>
-                        <p class="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">Reading, speaking, listening, vocabulary &amp; Q&amp;A</p>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="./icons/icon-192.png" alt="App Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-sm shrink-0">
+                        <div class="min-w-0">
+                            <h1 class="text-base sm:text-xl font-bold tracking-tight text-[#111827] truncate">Daily English Practice Log</h1>
+                            <p class="text-[11px] sm:text-xs text-gray-500 truncate">Reading, speaking, listening &amp; Q&amp;A</p>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="theme-toggle-btn" type="button" onclick="toggleTheme()"
+                            class="px-2 py-1.5 bg-[#FAFAFA] border border-[#E5E7EB] hover:bg-gray-100 text-xs rounded-lg transition-colors min-h-[34px]"
+                            title="Toggle Light / Dark Mode">
+                            <span id="theme-toggle-icon">🌙</span>
+                        </button>
                         <button id="teacher-mode-btn" type="button" onclick="handleTeacherModeClick()"
                             class="px-2.5 py-1.5 bg-[#FAFAFA] border border-[#E5E7EB] hover:bg-gray-100 text-gray-700 text-xs font-medium rounded-lg transition-colors inline-flex items-center gap-1 min-h-[34px]"
                             title="Unlock Teacher Mode">
@@ -92,7 +151,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                             </svg>
-                            <span class="hidden xs:inline sm:inline">Install</span>
+                            <span class="hidden sm:inline">Install</span>
                         </button>
                     </div>
                 </div>
@@ -147,8 +206,13 @@
                         </p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="speakWord(document.getElementById('daily-prompt-text')?.innerText)"
+                            class="px-2.5 py-2 bg-white border border-[#E5E7EB] hover:bg-[#FAFAFA] text-[#111827] text-xs font-medium rounded-lg transition-colors"
+                            title="Listen to prompt">
+                            🔊
+                        </button>
                         <button type="button" onclick="practiceDailyPrompt()"
-                            class="flex-1 sm:flex-none px-3.5 py-2 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg transition-colors">
+                            class="flex-1 sm:flex-none px-3.5 py-2 bg-accent-600 hover:bg-accent-700 text-white text-xs font-medium rounded-lg transition-colors shadow-sm">
                             Practice This
                         </button>
                         <button id="edit-prompt-btn" type="button" onclick="openPromptModal()"
@@ -1212,6 +1276,27 @@
             return val || 'Teacher';
         }
 
+        function getInitials(name) {
+            const parts = normalizeStudentName(name).split(' ').filter(Boolean);
+            if (parts.length === 0) return '?';
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function applyThemeUI(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            const icon = document.getElementById('theme-toggle-icon');
+            if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+        }
+
+        window.toggleTheme = function() {
+            const nextDark = !document.documentElement.classList.contains('dark');
+            localStorage.setItem('daily-english-practice-log:dark-mode', nextDark ? '1' : '0');
+            applyThemeUI(nextDark);
+        };
+
+        applyThemeUI(localStorage.getItem('daily-english-practice-log:dark-mode') === '1');
+
         function normalizeStudentName(name) {
             return String(name || '').replace(/\s+/g, ' ').trim();
         }
@@ -1996,14 +2081,19 @@
             const totalExtraMins = getLogExtraMinutes(log);
 
             return `
-                <article class="bg-white border border-[#E5E7EB] rounded-xl p-4 sm:p-5" data-log-card="${escapeHTML(log.id)}">
+                <article class="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow transition-shadow" data-log-card="${escapeHTML(log.id)}">
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4">
-                        <div class="min-w-0">
-                            <button type="button" data-action="open-student" data-student="${escapeHTML(log.studentName)}"
-                                class="text-base font-semibold text-[#111827] hover:text-accent-600 transition-colors text-left break-words">
-                                ${escapeHTML(log.studentName)}
-                            </button>
-                            <p class="text-xs text-gray-500 mt-0.5">${formatDisplayDate(log.date)}</p>
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-full bg-accent-50 border border-accent-100 text-accent-700 text-xs font-bold flex items-center justify-center shrink-0">
+                                ${escapeHTML(getInitials(log.studentName))}
+                            </div>
+                            <div class="min-w-0">
+                                <button type="button" data-action="open-student" data-student="${escapeHTML(log.studentName)}"
+                                    class="text-base font-semibold text-[#111827] hover:text-accent-600 transition-colors text-left break-words">
+                                    ${escapeHTML(log.studentName)}
+                                </button>
+                                <p class="text-xs text-gray-500">${formatDisplayDate(log.date)}</p>
+                            </div>
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <button type="button" data-action="toggle-extra" data-id="${escapeHTML(log.id)}"
@@ -2492,19 +2582,24 @@
                 gridEl.innerHTML = students.map(s => {
                     const isSelected = selectedStudentKey === s.key;
                     return `
-                        <article class="bg-white border ${isSelected ? 'border-accent-600 ring-2 ring-accent-100' : 'border-[#E5E7EB]'} rounded-xl p-4 flex flex-col justify-between gap-3.5">
+                        <article class="bg-white border ${isSelected ? 'border-accent-600 ring-2 ring-accent-100' : 'border-[#E5E7EB]'} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3.5">
                             <div>
                                 <div class="flex items-start justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <h4 class="text-base font-semibold text-[#111827] break-words">${escapeHTML(s.name)}</h4>
-                                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                            ${s.batch
-                                                ? `<span class="px-2 py-0.5 text-[11px] font-medium bg-accent-50 text-accent-700 border border-accent-100 rounded-full">${escapeHTML(s.batch)}</span>`
-                                                : (!s.isRegistered ? `<span class="px-2 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-600 rounded-full">From Logs</span>` : '')}
-                                            <span class="px-2 py-0.5 text-[11px] font-medium rounded-full ${s.loggedToday ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600'}">
-                                                ${s.loggedToday ? '✓ Logged Today' : 'Pending Today'}
-                                            </span>
-                                            ${s.streak > 0 ? `<span class="px-2 py-0.5 text-[11px] font-medium bg-orange-50 text-orange-700 border border-orange-200 rounded-full">🔥 ${s.streak}d</span>` : ''}
+                                    <div class="flex items-start gap-2.5 min-w-0">
+                                        <div class="w-9 h-9 rounded-full bg-accent-50 border border-accent-100 text-accent-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                            ${escapeHTML(getInitials(s.name))}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h4 class="text-base font-semibold text-[#111827] break-words">${escapeHTML(s.name)}</h4>
+                                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                                ${s.batch
+                                                    ? `<span class="px-2 py-0.5 text-[11px] font-medium bg-accent-50 text-accent-700 border border-accent-100 rounded-full">${escapeHTML(s.batch)}</span>`
+                                                    : (!s.isRegistered ? `<span class="px-2 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-600 rounded-full">From Logs</span>` : '')}
+                                                <span class="px-2 py-0.5 text-[11px] font-medium rounded-full ${s.loggedToday ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600'}">
+                                                    ${s.loggedToday ? '✓ Logged Today' : 'Pending Today'}
+                                                </span>
+                                                ${s.streak > 0 ? `<span class="px-2 py-0.5 text-[11px] font-medium bg-orange-50 text-orange-700 border border-orange-200 rounded-full">🔥 ${s.streak}d</span>` : ''}
+                                            </div>
                                         </div>
                                     </div>
                                     ${s.studentDocId ? (isTeacherUnlocked ? `
