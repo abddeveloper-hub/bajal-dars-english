@@ -169,7 +169,7 @@
                                     + Add Student
                                 </button>
                             </div>
-                            <select id="input-name-select" onchange="syncStudentInput('input-name-select', 'input-name')"
+                            <select id="input-name-select" aria-label="Choose saved student" onchange="syncStudentInput('input-name-select', 'input-name')"
                                 class="w-full bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
                                 <option value="">Choose saved student or type below...</option>
                             </select>
@@ -299,7 +299,7 @@
                                     + Add Student
                                 </button>
                             </div>
-                            <select id="doubt-name-select" onchange="syncStudentInput('doubt-name-select', 'doubt-student-name')"
+                            <select id="doubt-name-select" aria-label="Choose saved student" onchange="syncStudentInput('doubt-name-select', 'doubt-student-name')"
                                 class="w-full bg-[#FAFAFA] border border-[#E5E7EB] rounded-lg px-3.5 py-2 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
                                 <option value="">Choose saved student or type below...</option>
                             </select>
@@ -590,13 +590,13 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { initializeFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, getDocs, onSnapshot, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, initializeFirestore, collection, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, getDocs, onSnapshot, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Environment Configuration
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'daily-english-practice-log';
         const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
+            ? (typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config)
             : {
                 apiKey: "AIzaSyCGjIi2q1nKtNIy_WGNDJhlf4KtWI95Ymc",
                 authDomain: "msa-fund-838d1.firebaseapp.com",
@@ -699,32 +699,45 @@
                 }
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
-                // Auto-detect long polling so mobile carriers/proxies don't stall WebChannel streams
-                db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+
+                try {
+                    // Auto-detect long polling so mobile carriers/proxies don't stall WebChannel streams
+                    db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+                } catch (dbInitErr) {
+                    db = getFirestore(app);
+                }
+
                 isAnalyticsSupported().then((supported) => {
                     if (supported) {
-                        analytics = getAnalytics(app);
+                        try {
+                            analytics = getAnalytics(app);
+                        } catch (aErr) {}
                     }
                 }).catch(() => {});
 
-                // Load local cached student name immediately without waiting on network auth
+                // Load local cached student name immediately
                 loadSavedStudentName();
 
-                // Run auth in background so Firestore sync starts immediately on mobile
-                (async () => {
-                    try {
-                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                            currentUser = cred.user;
-                        } else {
-                            const cred = await signInAnonymously(auth);
-                            currentUser = cred.user;
-                        }
+                // Listen to Auth State Changes & handle session persistence
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUser = user;
                         await loadSavedStudentName();
-                    } catch (authErr) {
-                        console.warn("Firebase anonymous auth skipped:", authErr?.code || authErr?.message || authErr);
+                    } else {
+                        try {
+                            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                                const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                                currentUser = cred.user;
+                            } else {
+                                const cred = await signInAnonymously(auth);
+                                currentUser = cred.user;
+                            }
+                            await loadSavedStudentName();
+                        } catch (authErr) {
+                            console.warn("Firebase anonymous auth skipped:", authErr?.code || authErr?.message || authErr);
+                        }
                     }
-                })();
+                });
 
                 const studentsRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
                 const updatesRef = collection(db, 'artifacts', appId, 'public', 'data', 'daily_updates');
@@ -779,7 +792,18 @@
                     getDocs(studentsRef).then(applyStudentsSnapshot),
                     getDocs(updatesRef).then(applyLogsSnapshot),
                     getDocs(doubtsRef).then(applyDoubtsSnapshot)
-                ]).catch(() => {});
+                ]).then((results) => {
+                    const failed = results.filter(r => r.status === 'rejected');
+                    if (failed.length === results.length) {
+                        loadingBanner.classList.remove('hidden');
+                        const firstErr = failed[0]?.reason;
+                        loadingBanner.innerHTML = `<span class="text-red-600">Firestore error (${escapeHTML(firstErr?.code || 'offline')}): ${escapeHTML(firstErr?.message || 'Unable to load data from Firebase.')}</span>`;
+                        renderFeed();
+                        renderStudents();
+                        renderDoubts();
+                        renderSummaryTable();
+                    }
+                });
 
                 onSnapshot(studentsRef, applyStudentsSnapshot, (error) => {
                     console.error("Firestore listener error (students):", error);
@@ -810,8 +834,9 @@
             [['input-name-select', 'input-name'], ['doubt-name-select', 'doubt-student-name']].forEach(([selId, inpId]) => {
                 const sel = document.getElementById(selId);
                 const inp = document.getElementById(inpId);
+                if (!sel || !inp) return;
                 if (clean) inp.value = clean;
-                const match = Array.from(sel.options).find(opt => opt.value.toLowerCase() === clean.toLowerCase());
+                const match = Array.from(sel.options).find(opt => opt.value && opt.value.toLowerCase() === clean.toLowerCase());
                 sel.value = match ? match.value : '';
             });
         }
@@ -819,20 +844,22 @@
         window.syncStudentInput = function(selectId, inputId) {
             const sel = document.getElementById(selectId);
             const inp = document.getElementById(inputId);
-            if (sel.value) {
+            if (sel && inp && sel.value) {
                 inp.value = sel.value;
             }
         };
 
-        document.getElementById('input-name').addEventListener('input', (e) => {
+        document.getElementById('input-name')?.addEventListener('input', (e) => {
             const sel = document.getElementById('input-name-select');
+            if (!sel) return;
             const val = e.target.value.trim().toLowerCase();
             const match = Array.from(sel.options).find(opt => opt.value && opt.value.toLowerCase() === val);
             sel.value = match ? match.value : '';
         });
 
-        document.getElementById('doubt-student-name').addEventListener('input', (e) => {
+        document.getElementById('doubt-student-name')?.addEventListener('input', (e) => {
             const sel = document.getElementById('doubt-name-select');
+            if (!sel) return;
             const val = e.target.value.trim().toLowerCase();
             const match = Array.from(sel.options).find(opt => opt.value && opt.value.toLowerCase() === val);
             sel.value = match ? match.value : '';
@@ -843,9 +870,10 @@
             if (cached) {
                 syncFormStudentSelects(cached);
             }
-            if (!currentUser || !db) return;
+            const uid = auth?.currentUser?.uid || currentUser?.uid;
+            if (!uid || !db) return;
             try {
-                const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings');
+                const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'settings');
                 const snap = await getDoc(profileRef);
                 if (snap.exists() && snap.data().studentName) {
                     syncFormStudentSelects(snap.data().studentName);
@@ -859,9 +887,10 @@
             if (!name) return;
             localStorage.setItem(LOCAL_NAME_KEY, name);
             syncFormStudentSelects(name);
-            if (!currentUser || !db) return;
+            const uid = auth?.currentUser?.uid || currentUser?.uid;
+            if (!uid || !db) return;
             try {
-                const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'settings');
+                const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'settings');
                 await setDoc(profileRef, { studentName: name }, { merge: true });
             } catch (err) {
                 console.warn("Could not save student name:", err);
@@ -918,6 +947,7 @@
 
             ['filter-student', 'filter-doubt-student'].forEach(selectId => {
                 const select = document.getElementById(selectId);
+                if (!select) return;
                 const currentVal = select.value;
                 select.innerHTML = '<option value="all">All Students</option>';
                 uniqueNames.forEach(name => {
@@ -934,7 +964,9 @@
                 ['doubt-name-select', 'doubt-student-name']
             ].forEach(([selectId, inputId]) => {
                 const select = document.getElementById(selectId);
-                const typedVal = document.getElementById(inputId).value.trim().toLowerCase();
+                const input = document.getElementById(inputId);
+                if (!select || !input) return;
+                const typedVal = input.value.trim().toLowerCase();
                 select.innerHTML = '<option value="">Choose saved student or type below...</option>';
                 uniqueNames.forEach(name => {
                     const option = document.createElement('option');
@@ -948,8 +980,8 @@
         }
 
         function getFilteredLogs() {
-            const studentFilter = document.getElementById('filter-student').value;
-            const timeframeFilter = document.getElementById('filter-timeframe').value;
+            const studentFilter = document.getElementById('filter-student')?.value || 'all';
+            const timeframeFilter = document.getElementById('filter-timeframe')?.value || 'all';
             const todayStr = getTodayDateString();
 
             const sevenDaysAgo = new Date();
@@ -1552,7 +1584,7 @@
                 batch: batch.trim(),
                 goal: goal.trim(),
                 createdAt: Date.now(),
-                authorUid: currentUser?.uid || 'anonymous'
+                authorUid: auth?.currentUser?.uid || currentUser?.uid || 'anonymous'
             });
             selectedStudentKey = cleanName.toLowerCase();
             showToast(`${cleanName} added to students.`);
@@ -1628,7 +1660,7 @@
                     doubtResolved: false,
                     replies: [],
                     createdAt: Date.now(),
-                    authorUid: currentUser?.uid || 'anonymous'
+                    authorUid: auth?.currentUser?.uid || currentUser?.uid || 'anonymous'
                 });
 
                 await saveStudentName(studentName);
@@ -1679,7 +1711,7 @@
                     status: 'open',
                     replies: [],
                     createdAt: Date.now(),
-                    authorUid: currentUser?.uid || 'anonymous'
+                    authorUid: auth?.currentUser?.uid || currentUser?.uid || 'anonymous'
                 });
 
                 await saveStudentName(studentName);
@@ -1696,6 +1728,7 @@
 
         // Shared Delegated Click & Submit Handlers for Log Card Containers (Daily Feed & Student Detail)
         function attachLogContainerHandlers(containerEl) {
+            if (!containerEl) return;
             containerEl.addEventListener('click', (event) => {
                 const btn = event.target.closest('button[data-action]');
                 if (!btn) return;
@@ -1799,6 +1832,7 @@
 
         // Shared Delegated Click & Submit Handlers for Doubt Card Containers
         function attachDoubtContainerHandlers(containerEl) {
+            if (!containerEl) return;
             containerEl.addEventListener('click', async (event) => {
                 const btn = event.target.closest('button[data-action]');
                 if (!btn) return;
