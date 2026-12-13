@@ -192,7 +192,7 @@
                             <label for="input-pages" class="block text-sm font-medium text-[#111827] mb-1.5">
                                 Pages Read
                             </label>
-                            <input type="number" id="input-pages" min="0" value="0" required
+                            <input type="number" id="input-pages" min="0" value="0"
                                 class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
                         </div>
 
@@ -200,7 +200,7 @@
                             <label for="input-speaking" class="block text-sm font-medium text-[#111827] mb-1.5">
                                 Minutes Talked
                             </label>
-                            <input type="number" id="input-speaking" min="0" value="0" required
+                            <input type="number" id="input-speaking" min="0" value="0"
                                 class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
                         </div>
 
@@ -208,7 +208,7 @@
                             <label for="input-listening" class="block text-sm font-medium text-[#111827] mb-1.5">
                                 Minutes Listened
                             </label>
-                            <input type="number" id="input-listening" min="0" value="0" required
+                            <input type="number" id="input-listening" min="0" value="0"
                                 class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
                         </div>
 
@@ -216,7 +216,7 @@
                             <label for="input-extra-minutes" class="block text-sm font-medium text-[#111827] mb-1.5">
                                 Extra (min)
                             </label>
-                            <input type="number" id="input-extra-minutes" min="0" value="0" required
+                            <input type="number" id="input-extra-minutes" min="0" value="0"
                                 class="w-full bg-white border border-[#E5E7EB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:ring-2 focus:ring-accent-600 focus:border-accent-600">
                         </div>
                     </div>
@@ -586,6 +586,16 @@
         <span id="toast-message"></span>
     </div>
 
+    <!-- File Protocol Warning -->
+    <script>
+        if (window.location.protocol === 'file:') {
+            const banner = document.getElementById('loading-banner');
+            if (banner) {
+                banner.innerHTML = '<span class="text-red-600 font-medium">This app cannot connect to Firebase when opened directly from disk (file://). Open the hosted website or run a local server (e.g., <code>python -m http.server</code>).</span>';
+            }
+        }
+    </script>
+
     <!-- Firebase & Application Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -690,6 +700,80 @@
             return val || 'Teacher';
         }
 
+        function normalizeStudentName(name) {
+            return String(name || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function withTimeout(promise, ms = 15000, label = 'Firebase request') {
+            let timer;
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => {
+                    timer = setTimeout(() => {
+                        const err = new Error(`${label} timed out. Please check your internet connection and try again.`);
+                        err.code = 'timeout';
+                        reject(err);
+                    }, ms);
+                })
+            ]).finally(() => clearTimeout(timer));
+        }
+
+        function getPublicCollection(colName) {
+            return collection(db, 'artifacts', appId, 'public', 'data', colName);
+        }
+
+        function getPublicDoc(colName, id) {
+            return doc(db, 'artifacts', appId, 'public', 'data', colName, id);
+        }
+
+        function sortStudentsList() {
+            allStudents.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        }
+
+        function sortLogsList() {
+            allLogs.sort((a, b) => {
+                if (a.date !== b.date) {
+                    return (b.date || '').localeCompare(a.date || '');
+                }
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            });
+        }
+
+        function sortDoubtsList() {
+            allDoubts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        function createEntryId() {
+            return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        function appendUniqueEntry(existing, entry) {
+            const list = Array.isArray(existing) ? existing : [];
+            const alreadyPresent = list.some(item =>
+                (entry.id && item?.id === entry.id) ||
+                (item?.createdAt === entry.createdAt && item?.text === entry.text)
+            );
+            return alreadyPresent ? list : [...list, entry];
+        }
+
+        function upsertLocalItem(list, item, sortFn) {
+            const idx = list.findIndex(entry => entry.id === item.id);
+            if (idx >= 0) {
+                list[idx] = item;
+            } else {
+                list.push(item);
+            }
+            sortFn();
+        }
+
+        function renderAll() {
+            populateStudentFilters();
+            renderFeed();
+            renderStudents();
+            renderDoubts();
+            renderSummaryTable();
+        }
+
         // Initialize Firebase Auth & Real-Time Firestore Listeners
         async function initApp() {
             const loadingBanner = document.getElementById('loading-banner');
@@ -739,93 +823,60 @@
                     }
                 });
 
-                const studentsRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
-                const updatesRef = collection(db, 'artifacts', appId, 'public', 'data', 'daily_updates');
-                const doubtsRef = collection(db, 'artifacts', appId, 'public', 'data', 'student_doubts');
+                const collections = [
+                    {
+                        colName: 'students',
+                        assign: (items) => { allStudents = items; sortStudentsList(); }
+                    },
+                    {
+                        colName: 'daily_updates',
+                        assign: (items) => { allLogs = items; sortLogsList(); }
+                    },
+                    {
+                        colName: 'student_doubts',
+                        assign: (items) => { allDoubts = items; sortDoubtsList(); }
+                    }
+                ];
 
-                const applyStudentsSnapshot = (snapshot) => {
-                    allStudents = [];
+                const applyCollectionSnapshot = (entry, snapshot) => {
+                    const items = [];
                     snapshot.forEach((docSnap) => {
-                        allStudents.push({ id: docSnap.id, ...docSnap.data() });
+                        items.push({ id: docSnap.id, ...docSnap.data() });
                     });
-                    allStudents.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                    entry.assign(items);
                     loadingBanner.classList.add('hidden');
-                    populateStudentFilters();
-                    renderStudents();
-                    renderSummaryTable();
-                };
-
-                const applyLogsSnapshot = (snapshot) => {
-                    allLogs = [];
-                    snapshot.forEach((docSnap) => {
-                        allLogs.push({ id: docSnap.id, ...docSnap.data() });
-                    });
-                    allLogs.sort((a, b) => {
-                        if (a.date !== b.date) {
-                            return (b.date || '').localeCompare(a.date || '');
-                        }
-                        return (b.createdAt || 0) - (a.createdAt || 0);
-                    });
-                    loadingBanner.classList.add('hidden');
-                    populateStudentFilters();
-                    renderFeed();
-                    renderStudents();
-                    renderDoubts();
-                    renderSummaryTable();
-                };
-
-                const applyDoubtsSnapshot = (snapshot) => {
-                    allDoubts = [];
-                    snapshot.forEach((docSnap) => {
-                        allDoubts.push({ id: docSnap.id, ...docSnap.data() });
-                    });
-                    allDoubts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    loadingBanner.classList.add('hidden');
-                    populateStudentFilters();
-                    renderStudents();
-                    renderDoubts();
-                    renderSummaryTable();
+                    renderAll();
                 };
 
                 // Immediate one-shot reads (fast initial render on mobile) + real-time listeners
-                Promise.allSettled([
-                    getDocs(studentsRef).then(applyStudentsSnapshot),
-                    getDocs(updatesRef).then(applyLogsSnapshot),
-                    getDocs(doubtsRef).then(applyDoubtsSnapshot)
-                ]).then((results) => {
+                Promise.allSettled(
+                    collections.map(entry => getDocs(getPublicCollection(entry.colName)).then(snap => applyCollectionSnapshot(entry, snap)))
+                ).then((results) => {
                     const failed = results.filter(r => r.status === 'rejected');
                     if (failed.length === results.length) {
                         loadingBanner.classList.remove('hidden');
                         const firstErr = failed[0]?.reason;
                         loadingBanner.innerHTML = `<span class="text-red-600">Firestore error (${escapeHTML(firstErr?.code || 'offline')}): ${escapeHTML(firstErr?.message || 'Unable to load data from Firebase.')}</span>`;
-                        renderFeed();
-                        renderStudents();
-                        renderDoubts();
-                        renderSummaryTable();
+                        renderAll();
                     }
                 });
 
-                onSnapshot(studentsRef, applyStudentsSnapshot, (error) => {
-                    console.error("Firestore listener error (students):", error);
-                });
-
-                onSnapshot(updatesRef, applyLogsSnapshot, (error) => {
-                    console.error("Firestore listener error (daily_updates):", error);
-                    loadingBanner.classList.remove('hidden');
-                    loadingBanner.innerHTML = `<span class="text-red-600">Firestore error (${escapeHTML(error?.code || 'unknown')}): ${escapeHTML(error?.message || 'Unable to sync updates.')}</span>`;
-                });
-
-                onSnapshot(doubtsRef, applyDoubtsSnapshot, (error) => {
-                    console.error("Firestore listener error (student_doubts):", error);
+                collections.forEach((entry) => {
+                    onSnapshot(
+                        getPublicCollection(entry.colName),
+                        (snapshot) => applyCollectionSnapshot(entry, snapshot),
+                        (error) => {
+                            console.error(`Firestore listener error (${entry.colName}):`, error);
+                            loadingBanner.classList.remove('hidden');
+                            loadingBanner.innerHTML = `<span class="text-red-600">Firestore sync warning (${escapeHTML(error?.code || 'unknown')}): ${escapeHTML(error?.message || 'Real-time updates unavailable.')}</span>`;
+                        }
+                    );
                 });
 
             } catch (err) {
                 console.error("Initialization error:", err);
                 loadingBanner.innerHTML = `<span class="text-red-600">Connection error: ${escapeHTML(err?.message || 'Running in offline mode.')}</span>`;
-                renderFeed();
-                renderStudents();
-                renderDoubts();
-                renderSummaryTable();
+                renderAll();
             }
         }
 
@@ -956,7 +1007,8 @@
                     option.textContent = name;
                     select.appendChild(option);
                 });
-                select.value = uniqueNames.includes(currentVal) ? currentVal : 'all';
+                const matched = uniqueNames.find(n => n.toLowerCase() === currentVal.toLowerCase());
+                select.value = matched || 'all';
             });
 
             [
@@ -989,7 +1041,7 @@
             const sevenDaysStr = `${sevenDaysAgo.getFullYear()}-${String(sevenDaysAgo.getMonth() + 1).padStart(2, '0')}-${String(sevenDaysAgo.getDate()).padStart(2, '0')}`;
 
             return allLogs.filter(log => {
-                if (studentFilter !== 'all' && (log.studentName || '').trim() !== studentFilter) {
+                if (studentFilter !== 'all' && normalizeStudentName(log.studentName).toLowerCase() !== studentFilter.toLowerCase()) {
                     return false;
                 }
                 if (timeframeFilter === 'today' && log.date !== todayStr) {
@@ -1547,7 +1599,7 @@
             }
 
             const filtered = combined.filter(item => {
-                if (studentFilter !== 'all' && item.studentName.trim() !== studentFilter) return false;
+                if (studentFilter !== 'all' && normalizeStudentName(item.studentName).toLowerCase() !== studentFilter.toLowerCase()) return false;
                 if (statusFilter === 'open' && item.answered) return false;
                 if (statusFilter === 'answered' && !item.answered) return false;
                 return true;
@@ -1568,25 +1620,27 @@
 
         // Handle Adding a Student to Roster
         async function createStudentRecord(name, batch = '', goal = '') {
-            const cleanName = name.trim();
+            const cleanName = normalizeStudentName(name);
             if (!cleanName || !db) return;
-            const existing = allStudents.find(s => (s.name || '').trim().toLowerCase() === cleanName.toLowerCase());
+            const existing = allStudents.find(s => normalizeStudentName(s.name).toLowerCase() === cleanName.toLowerCase());
             if (existing) {
                 showToast(`${existing.name} is already in the students list.`);
                 selectedStudentKey = cleanName.toLowerCase();
                 renderStudents();
                 return;
             }
-            const studentsRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
-            await addDoc(studentsRef, {
+            const record = {
                 name: cleanName,
                 nameKey: cleanName.toLowerCase(),
                 batch: batch.trim(),
                 goal: goal.trim(),
                 createdAt: Date.now(),
                 authorUid: auth?.currentUser?.uid || currentUser?.uid || 'anonymous'
-            });
+            };
+            const docRef = await withTimeout(addDoc(getPublicCollection('students'), record), 15000, 'Adding student');
+            upsertLocalItem(allStudents, { id: docRef.id, ...record }, sortStudentsList);
             selectedStudentKey = cleanName.toLowerCase();
+            renderAll();
             showToast(`${cleanName} added to students.`);
         }
 
@@ -1630,8 +1684,15 @@
             submitBtn.disabled = true;
             submitBtn.textContent = 'Submitting...';
 
-            const studentName = document.getElementById('input-name').value.trim();
-            const date = document.getElementById('input-date').value;
+            const studentName = normalizeStudentName(document.getElementById('input-name').value);
+            const date = document.getElementById('input-date').value || getTodayDateString();
+            if (!studentName) {
+                showToast("Please enter a student name.");
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Update';
+                document.getElementById('input-name').focus();
+                return;
+            }
             const pagesRead = Math.max(0, parseInt(document.getElementById('input-pages').value, 10) || 0);
             const minutesTalked = Math.max(0, parseInt(document.getElementById('input-speaking').value, 10) || 0);
             const minutesListened = Math.max(0, parseInt(document.getElementById('input-listening').value, 10) || 0);
@@ -1643,8 +1704,7 @@
             const doubt = document.getElementById('input-doubt').value.trim();
 
             try {
-                const updatesRef = collection(db, 'artifacts', appId, 'public', 'data', 'daily_updates');
-                await addDoc(updatesRef, {
+                const record = {
                     studentName,
                     date,
                     pagesRead,
@@ -1661,7 +1721,10 @@
                     replies: [],
                     createdAt: Date.now(),
                     authorUid: auth?.currentUser?.uid || currentUser?.uid || 'anonymous'
-                });
+                };
+                const docRef = await withTimeout(addDoc(getPublicCollection('daily_updates'), record), 15000, 'Submitting update');
+                upsertLocalItem(allLogs, { id: docRef.id, ...record }, sortLogsList);
+                renderAll();
 
                 await saveStudentName(studentName);
 
@@ -1698,13 +1761,18 @@
             btn.disabled = true;
             btn.textContent = 'Posting...';
 
-            const studentName = document.getElementById('doubt-student-name').value.trim();
+            const studentName = normalizeStudentName(document.getElementById('doubt-student-name').value);
             const category = document.getElementById('doubt-category').value;
             const question = document.getElementById('doubt-question').value.trim();
+            if (!studentName || !question) {
+                showToast("Please enter your name and question.");
+                btn.disabled = false;
+                btn.textContent = 'Post Question';
+                return;
+            }
 
             try {
-                const doubtsRef = collection(db, 'artifacts', appId, 'public', 'data', 'student_doubts');
-                await addDoc(doubtsRef, {
+                const record = {
                     studentName,
                     category,
                     question,
@@ -1712,7 +1780,10 @@
                     replies: [],
                     createdAt: Date.now(),
                     authorUid: auth?.currentUser?.uid || currentUser?.uid || 'anonymous'
-                });
+                };
+                const docRef = await withTimeout(addDoc(getPublicCollection('student_doubts'), record), 15000, 'Posting question');
+                upsertLocalItem(allDoubts, { id: docRef.id, ...record }, sortDoubtsList);
+                renderAll();
 
                 await saveStudentName(studentName);
                 document.getElementById('doubt-question').value = '';
@@ -1773,16 +1844,26 @@
                     const submitBtn = form.querySelector('button[type="submit"]');
                     submitBtn.disabled = true;
                     try {
-                        const logRef = doc(db, 'artifacts', appId, 'public', 'data', 'daily_updates', id);
-                        await updateDoc(logRef, {
-                            extraEntries: arrayUnion({
-                                text: extraText,
-                                minutes: extraMinutes,
-                                createdAt: Date.now()
-                            })
-                        });
+                        const extraEntry = {
+                            id: createEntryId(),
+                            text: extraText,
+                            minutes: extraMinutes,
+                            createdAt: Date.now()
+                        };
+                        await withTimeout(
+                            updateDoc(getPublicDoc('daily_updates', id), {
+                                extraEntries: arrayUnion(extraEntry)
+                            }),
+                            15000,
+                            'Saving extra practice'
+                        );
+                        const log = allLogs.find(l => l.id === id);
+                        if (log) {
+                            log.extraEntries = appendUniqueEntry(log.extraEntries, extraEntry);
+                        }
                         form.reset();
                         form.classList.add('hidden');
+                        renderAll();
                         showToast("Extra practice added to log.");
                     } catch (err) {
                         console.error("Error adding extra practice:", err);
@@ -1803,22 +1884,29 @@
                     submitBtn.disabled = true;
 
                     try {
-                        const logRef = doc(db, 'artifacts', appId, 'public', 'data', 'daily_updates', id);
+                        const replyEntry = {
+                            id: createEntryId(),
+                            author,
+                            role,
+                            text,
+                            createdAt: Date.now()
+                        };
                         const updates = {
-                            replies: arrayUnion({
-                                id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-                                author,
-                                role,
-                                text,
-                                createdAt: Date.now()
-                            })
+                            replies: arrayUnion(replyEntry)
                         };
                         if (role === 'teacher' && log?.doubt) {
                             updates.doubtResolved = true;
                         }
-                        await updateDoc(logRef, updates);
+                        await withTimeout(updateDoc(getPublicDoc('daily_updates', id), updates), 15000, 'Sending reply');
+                        if (log) {
+                            log.replies = appendUniqueEntry(log.replies, replyEntry);
+                            if (role === 'teacher' && log.doubt) {
+                                log.doubtResolved = true;
+                            }
+                        }
                         form.reset();
                         form.classList.add('hidden');
+                        renderAll();
                         showToast("Reply sent.");
                     } catch (err) {
                         console.error("Error sending reply:", err);
@@ -1854,14 +1942,24 @@
                     const currentlyAnswered = btn.dataset.answered === '1';
                     try {
                         if (source === 'doubt') {
-                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'student_doubts', id), {
-                                status: currentlyAnswered ? 'open' : 'answered'
-                            });
+                            const nextStatus = currentlyAnswered ? 'open' : 'answered';
+                            await withTimeout(
+                                updateDoc(getPublicDoc('student_doubts', id), { status: nextStatus }),
+                                15000,
+                                'Updating status'
+                            );
+                            const item = allDoubts.find(d => d.id === id);
+                            if (item) item.status = nextStatus;
                         } else {
-                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'daily_updates', id), {
-                                doubtResolved: !currentlyAnswered
-                            });
+                            await withTimeout(
+                                updateDoc(getPublicDoc('daily_updates', id), { doubtResolved: !currentlyAnswered }),
+                                15000,
+                                'Updating status'
+                            );
+                            const item = allLogs.find(l => l.id === id);
+                            if (item) item.doubtResolved = !currentlyAnswered;
                         }
+                        renderAll();
                         showToast(currentlyAnswered ? "Marked as needs reply." : "Marked as answered.");
                     } catch (err) {
                         console.error("Error updating status:", err);
@@ -1890,22 +1988,32 @@
 
                 try {
                     const targetCol = source === 'doubt' ? 'student_doubts' : 'daily_updates';
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', targetCol, id);
+                    const replyEntry = {
+                        id: createEntryId(),
+                        author,
+                        role,
+                        text,
+                        createdAt: Date.now()
+                    };
                     const payload = {
-                        replies: arrayUnion({
-                            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-                            author,
-                            role,
-                            text,
-                            createdAt: Date.now()
-                        })
+                        replies: arrayUnion(replyEntry)
                     };
                     if (role === 'teacher') {
                         if (source === 'doubt') payload.status = 'answered';
                         else payload.doubtResolved = true;
                     }
-                    await updateDoc(docRef, payload);
+                    await withTimeout(updateDoc(getPublicDoc(targetCol, id), payload), 15000, 'Sending reply');
+                    const targetList = source === 'doubt' ? allDoubts : allLogs;
+                    const item = targetList.find(entry => entry.id === id);
+                    if (item) {
+                        item.replies = appendUniqueEntry(item.replies, replyEntry);
+                        if (role === 'teacher') {
+                            if (source === 'doubt') item.status = 'answered';
+                            else item.doubtResolved = true;
+                        }
+                    }
                     form.reset();
+                    renderAll();
                     showToast("Reply sent.");
                 } catch (err) {
                     console.error("Error sending reply:", err);
@@ -1985,9 +2093,18 @@
                     log: 'daily_updates'
                 };
                 const colName = colMap[pendingDelete.kind] || 'daily_updates';
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', colName, pendingDelete.id);
-                await deleteDoc(docRef);
-                showToast(pendingDelete.kind === 'student' ? "Student removed from roster." : "Entry deleted.");
+                const deletedId = pendingDelete.id;
+                const deletedKind = pendingDelete.kind;
+                await withTimeout(deleteDoc(getPublicDoc(colName, deletedId)), 15000, 'Deleting entry');
+                if (deletedKind === 'doubt') {
+                    allDoubts = allDoubts.filter(item => item.id !== deletedId);
+                } else if (deletedKind === 'student') {
+                    allStudents = allStudents.filter(item => item.id !== deletedId);
+                } else {
+                    allLogs = allLogs.filter(item => item.id !== deletedId);
+                }
+                renderAll();
+                showToast(deletedKind === 'student' ? "Student removed from roster." : "Entry deleted.");
                 closeDeleteModal();
             } catch (err) {
                 console.error("Error deleting document:", err);
